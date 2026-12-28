@@ -2,7 +2,7 @@
 
 Control a VCX-Knob smart toilet from Home Assistant over Bluetooth. No cloud, no account, no internet connection.
 
-[中文说明](README.zh-Hans.md)
+[Instructions in Chinese](README.zh-Hans.md)
 
 > [!WARNING]
 > Version 0.1.0 has been tested against a simulated toilet only, not yet against a real one. Try the first washes and temperature changes with nobody seated.
@@ -27,7 +27,7 @@ If you used `ha-vcx-knob` before, remove it first. Two integrations cannot share
 
 ## Language
 
-Names follow the language set in Home Assistant: English by default, Simplified Chinese if Home Assistant is set to 简体中文.
+Names follow the language set in Home Assistant: English by default, Simplified Chinese if Home Assistant is set to Chinese.
 
 ## What you get
 
@@ -77,9 +77,33 @@ With an ESPHome proxy, Bluetooth data travels across your home network between t
 
 ## Problems
 
-- **Not found:** move the adapter or proxy closer and close the phone app.
-- **Connects, but commands do nothing:** turn on **Pair with the toilet**.
-- **Anything else:** open the integration, choose **Enable debug logging**, repeat the problem, and attach the log to an [issue](https://github.com/RandomJury/HA-VCX-SmartWC/issues). Check the log first: it can contain your toilet's Bluetooth address.
+### The toilet is not found
+
+Home Assistant cannot see the toilet over Bluetooth.
+
+1. Check that the toilet has power.
+2. Fully close the toilet's phone app, or turn off Bluetooth on the phone. While a phone is connected, the toilet may be invisible to Home Assistant.
+3. Bring Bluetooth closer. Move the Home Assistant device or its USB Bluetooth adapter towards the bathroom, or place an ESPHome Bluetooth proxy (a small ESP32 board) near the toilet.
+4. Check that the toilet's Bluetooth name starts with `VCX-Knob`, using a Bluetooth scanner app such as nRF Connect. Other names are not supported.
+
+### It connects, but buttons do nothing
+
+Some toilets may accept commands only from a paired device.
+
+1. Go to **Settings > Devices & services > VCX Smart Toilet > Configure**.
+2. Turn on **Pair with the toilet** and save.
+3. Try something harmless, such as the night light switch.
+
+### Something else is wrong
+
+Record a log, which shows what happened between Home Assistant and the toilet.
+
+1. Go to **Settings > Devices & services > VCX Smart Toilet**.
+2. In the three-dot menu, choose **Enable debug logging**.
+3. Repeat what went wrong.
+4. Choose **Disable debug logging**. Your browser downloads the log file.
+5. Open the file and replace your toilet's Bluetooth address (it looks like `AA:BB:CC:DD:EE:FF`) if you do not want it public.
+6. Open an [issue](https://github.com/RandomJury/HA-VCX-SmartWC/issues), describe the problem and attach the file.
 
 ## Credits
 
