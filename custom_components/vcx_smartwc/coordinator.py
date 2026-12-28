@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 import logging
+from typing import Any
 
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
@@ -83,6 +84,7 @@ class VcxCoordinator(DataUpdateCoordinator[State]):
     async def _async_update_data(self) -> State:
         if not self.keep_connected and self.client.reports_state is False:
             # Nothing to read, so leave the connection free for a phone.
+            await self.client.disconnect()
             if not self.client.in_range:
                 raise UpdateFailed(str(VcxNotFoundError("Not in Bluetooth range")))
             return dict(self.client.state)
@@ -133,6 +135,33 @@ class VcxCoordinator(DataUpdateCoordinator[State]):
             ) from err
         finally:
             await self.async_request_refresh()
+
+    async def async_find_status(self, duration: int) -> dict[str, Any]:
+        """Run the status test and add what the WC broadcasts."""
+        info = bluetooth.async_last_service_info(
+            self.hass, self.address, connectable=True
+        )
+        try:
+            result = await self.client.find_status(duration)
+        except VcxError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        finally:
+            await self.async_request_refresh()
+        if info is not None:
+            result["broadcast"] = {
+                "manufacturer_data": {
+                    str(key): value.hex(" ")
+                    for key, value in info.manufacturer_data.items()
+                },
+                "service_data": {
+                    key: value.hex(" ") for key, value in info.service_data.items()
+                },
+            }
+        return result
 
     async def async_shutdown(self) -> None:
         """Stop polling and release the Bluetooth connection."""

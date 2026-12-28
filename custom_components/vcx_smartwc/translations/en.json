@@ -328,6 +328,20 @@
           "description": "A value from 0 to 255."
         }
       }
+    },
+    "find_status": {
+      "name": "Find status reports",
+      "description": "Tests whether the WC reveals its status in any way. It only reads, listens and sends the known status request. Use the remote while it runs.",
+      "fields": {
+        "config_entry_id": {
+          "name": "WC",
+          "description": "The WC to test."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long to listen."
+        }
+      }
     }
   }
 }

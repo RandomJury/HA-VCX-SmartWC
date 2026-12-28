@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-28
+
+- New action **Find status reports**: tests whether your WC reveals its status in any way.
+- Fixed: with **Stay connected** turned off, the connection stayed open after a command, which blocked the phone app.
+- Confirmed: the integration connects to and controls a real WC.
+
 ## 0.3.0 - 2026-12-28
 
 ### Fixed

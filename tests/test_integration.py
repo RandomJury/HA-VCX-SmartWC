@@ -1,6 +1,7 @@
 """Tests of the entities, the action and the connection handling."""
 
 import re
+from unittest.mock import patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -193,6 +194,9 @@ async def test_silent_wc_is_left_alone_when_not_staying_connected(
     assert entry.runtime_data.last_update_success
     await call(hass, "button", "press", "stop")
     assert wc.commands == [b"\x09\x01\0\0"]
+    # The connection must be free again for the phone app after a command.
+    await entry.runtime_data.async_refresh()
+    assert not wc.is_connected
     wc.in_range = False
     await entry.runtime_data.async_refresh()
     assert not entry.runtime_data.last_update_success
@@ -284,3 +288,37 @@ async def test_diagnostics_hide_the_address(
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["state"]["occupied"] is True
     assert ADDRESS not in str(result)
+
+
+async def test_find_status(
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
+) -> None:
+    wc.silent = True
+    await setup(hass, entry)
+    writes = len(wc.writes)
+
+    async def remote_pressed(_duration: float) -> None:
+        if wc.extra_notify is not None and len(wc.writes) > writes:
+            wc.extra_notify(None, bytearray(b"\x12\x34"))
+            wc.readable = b"\x02"
+
+    with patch(
+        "custom_components.vcx_smartwc.client.asyncio.sleep", side_effect=remote_pressed
+    ):
+        result = await hass.services.async_call(
+            DOMAIN,
+            "find_status",
+            {"config_entry_id": entry.entry_id, "duration": 10},
+            blocking=True,
+            return_response=True,
+        )
+    assert result["status_channel"] == "listening"
+    assert [(item["channel"], item["data"]) for item in result["received"]] == [
+        ("ff02", "12 34")
+    ]
+    assert result["changed"] == ["ff02"]
+    assert "ffa0/ffa1: write" in result["channels"]
+    assert ADDRESS not in str(result)
+    # Nothing but the harmless status request may be sent.
+    assert wc.commands == []
+    assert wc.extra_notify is None

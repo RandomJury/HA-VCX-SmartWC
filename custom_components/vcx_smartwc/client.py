@@ -7,7 +7,7 @@ adapters and ESPHome Bluetooth proxies both work. Nothing here uses a network.
 import asyncio
 from collections.abc import Callable
 import logging
-from typing import Final
+from typing import Any, Final
 
 from bleak import BleakClient
 from bleak.backends.characteristic import BleakGATTCharacteristic
@@ -35,6 +35,8 @@ WRITE_TIMEOUT: Final = 10.0
 STATUS_TIMEOUT: Final = 5.0
 # Stop waiting once frames have arrived and then stayed quiet for this long.
 STATUS_QUIET_TIME: Final = 1.5
+# The phone app waits about this long after connecting before it does anything.
+SETTLE_TIME: Final = 3.0
 
 BLE_ERRORS: Final = (*BLEAK_RETRY_EXCEPTIONS, NotImplementedError)
 
@@ -77,6 +79,8 @@ class VcxClient:
         self.state: State = {}
         # None until known. Many WCs accept commands but never report anything.
         self.reports_state: bool | None = None
+        self._status_channel = "not tried"
+        self._on_raw: Callable[[str, bytes], None] | None = None
 
     @property
     def is_connected(self) -> bool:
@@ -116,6 +120,94 @@ class VcxClient:
                 _LOGGER.debug("This WC does not report its status")
                 self.reports_state = False
             return dict(self.state)
+
+    async def find_status(self, duration: float) -> dict[str, Any]:
+        """Collect everything this WC reveals about its status.
+
+        Only reads, listens and sends the known status request, so it cannot
+        start anything.
+        """
+        loop = asyncio.get_running_loop()
+        received: list[dict[str, Any]] = []
+        subscribed: list[str] = []
+        errors: dict[str, str] = {}
+
+        async with self._lock:
+            client = await self._connect()
+            started = loop.time()
+
+            def record(uuid: str, data: bytes) -> None:
+                received.append(
+                    {
+                        "seconds": round(loop.time() - started, 1),
+                        "channel": uuid[4:8],
+                        "data": data.hex(" "),
+                    }
+                )
+
+            def forward(uuid: str) -> Callable[[Any, bytearray], None]:
+                return lambda _characteristic, data: record(uuid, bytes(data))
+
+            self._on_raw = record
+            characteristics = [
+                (service.uuid, item)
+                for service in client.services
+                for item in service.characteristics
+            ]
+            for _, item in characteristics:
+                if item.uuid == NOTIFY_UUID or not (
+                    {"notify", "indicate"} & set(item.properties)
+                ):
+                    continue
+                try:
+                    await client.start_notify(item.uuid, forward(item.uuid))
+                    subscribed.append(item.uuid)
+                except (*BLE_ERRORS, ValueError) as err:
+                    errors[item.uuid[4:8]] = str(err) or type(err).__name__
+            before = await self._read_all(client, characteristics)
+
+        try:
+            await asyncio.sleep(SETTLE_TIME)
+            await self.send(Command.QUERY_STATUS)
+            await asyncio.sleep(duration)
+            async with self._lock:
+                after = await self._read_all(client, characteristics)
+                for uuid in subscribed:
+                    try:
+                        await client.stop_notify(uuid)
+                    except (*BLE_ERRORS, ValueError) as err:
+                        _LOGGER.debug("Could not stop listening: %s", err)
+        finally:
+            self._on_raw = None
+
+        return {
+            "status_channel": self._status_channel,
+            "channels": [
+                f"{service[4:8]}/{item.uuid[4:8]}: {', '.join(item.properties)}"
+                for service, item in characteristics
+            ],
+            "received": received,
+            "readable_before": before,
+            "readable_after": after,
+            "changed": sorted(key for key in before if before[key] != after.get(key)),
+            "errors": errors,
+        }
+
+    @staticmethod
+    async def _read_all(
+        client: BleakClient, characteristics: list[tuple[str, Any]]
+    ) -> dict[str, str]:
+        values: dict[str, str] = {}
+        for _, item in characteristics:
+            if "read" not in item.properties:
+                continue
+            try:
+                async with asyncio.timeout(WRITE_TIMEOUT):
+                    data = await client.read_gatt_char(item.uuid)
+                values[item.uuid[4:8]] = bytes(data).hex(" ")
+            except (*BLE_ERRORS, ValueError) as err:
+                values[item.uuid[4:8]] = f"error: {err or type(err).__name__}"
+        return values
 
     async def disconnect(self) -> None:
         """Close the connection."""
@@ -165,12 +257,15 @@ class VcxClient:
         """Listen for status reports; commands work without them."""
         self._reader.reset()
         if client.services.get_characteristic(NOTIFY_UUID) is None:
+            self._status_channel = "missing"
             self.reports_state = False
             return
         try:
             await client.start_notify(NOTIFY_UUID, self._handle_notification)
+            self._status_channel = "listening"
         except BLE_ERRORS as err:
             _LOGGER.debug("Status reports are not available: %s", err)
+            self._status_channel = f"error: {err or type(err).__name__}"
             self.reports_state = False
 
     async def _try_pair(self, client: BleakClient) -> None:
@@ -222,6 +317,8 @@ class VcxClient:
         self, _characteristic: BleakGATTCharacteristic, data: bytearray
     ) -> None:
         _LOGGER.debug("Received %s", data.hex(" "))
+        if self._on_raw is not None:
+            self._on_raw(NOTIFY_UUID, bytes(data))
         before = dict(self.state)
         for frame in self._reader.feed(bytes(data)):
             status_type, values = decode_status(frame)

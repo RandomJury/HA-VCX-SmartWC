@@ -26,4 +26,5 @@ APP_LEVELS: Final = {
     "seat_temperature_level": 0,
 }
 
+SERVICE_FIND_STATUS: Final = "find_status"
 SERVICE_SEND_COMMAND: Final = "send_command"

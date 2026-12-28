@@ -328,6 +328,20 @@
           "description": "0 到 255 之间的值。"
         }
       }
+    },
+    "find_status": {
+      "name": "查找状态报告",
+      "description": "测试马桶是否以任何方式提供状态。仅读取、监听并发送已知的状态请求。运行期间请使用遥控器。",
+      "fields": {
+        "config_entry_id": {
+          "name": "马桶",
+          "description": "要测试的马桶。"
+        },
+        "duration": {
+          "name": "时长",
+          "description": "监听时长。"
+        }
+      }
     }
   }
 }

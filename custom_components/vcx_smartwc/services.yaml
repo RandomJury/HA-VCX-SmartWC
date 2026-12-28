@@ -1,3 +1,18 @@
+find_status:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: vcx_smartwc
+    duration:
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 180
+          unit_of_measurement: s
+          mode: box
 send_command:
   fields:
     config_entry_id:

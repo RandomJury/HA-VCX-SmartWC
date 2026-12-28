@@ -215,6 +215,9 @@
   "services": {
     "send_command": {
       "service": "mdi:console-line"
+    },
+    "find_status": {
+      "service": "mdi:magnify-scan"
     }
   }
 }

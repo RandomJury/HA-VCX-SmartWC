@@ -16,6 +16,7 @@ from homeassistant.const import CONF_ADDRESS
 
 ADDRESS = "AA:BB:CC:DD:EE:FF"
 NAME = "VCX-Knob-1234"
+EXTRA_UUID = "0000ff02-0000-1000-8000-00805f9b34fb"
 
 
 def status(kind: int, d1: int = 0, d2: int = 0, d3: int = 0) -> bytes:
@@ -34,6 +35,8 @@ class FakeWC:
         self.fail_write = False
         self.fail_pair = False
         self.has_notify = True
+        self.readable = b"\x01"
+        self.extra_notify = None
         self.fail_notify = False
         self.pair_calls = 0
         self.connect_calls = 0
@@ -66,7 +69,29 @@ class FakeWC:
         return None
 
     def __iter__(self):
-        return iter([SimpleNamespace(uuid="0000ff00-0000-1000-8000-00805f9b34fb")])
+        """List the Bluetooth services, as bleak does."""
+        base = "-0000-1000-8000-00805f9b34fb"
+        services = {
+            f"0000ff00{base}": {EXTRA_UUID: ["read", "notify"]},
+            f"0000ffa0{base}": {WRITE_UUID: self.properties, NOTIFY_UUID: ["notify"]},
+        }
+        return iter(
+            SimpleNamespace(
+                uuid=service,
+                characteristics=[
+                    SimpleNamespace(uuid=uuid, properties=properties)
+                    for uuid, properties in items.items()
+                ],
+            )
+            for service, items in services.items()
+        )
+
+    async def read_gatt_char(self, uuid: str) -> bytearray:
+        assert uuid == EXTRA_UUID
+        return bytearray(self.readable)
+
+    async def stop_notify(self, uuid: str) -> None:
+        self.extra_notify = None
 
     async def establish(self, _cls, device, name, disconnected, **_kwargs):
         self.connect_calls += 1
@@ -85,6 +110,9 @@ class FakeWC:
         return True
 
     async def start_notify(self, uuid: str, handler) -> None:
+        if uuid == EXTRA_UUID:
+            self.extra_notify = handler
+            return
         assert uuid == NOTIFY_UUID
         if self.fail_notify:
             raise BleakError("not permitted")
@@ -131,6 +159,7 @@ def wc() -> Generator[FakeWC]:
         patch.object(client_module, "establish_connection", fake.establish),
         patch.object(client_module, "STATUS_TIMEOUT", 0.2),
         patch.object(client_module, "STATUS_QUIET_TIME", 0.05),
+        patch.object(client_module, "SETTLE_TIME", 0.01),
         patch(
             "homeassistant.components.bluetooth.async_ble_device_from_address",
             lambda *_args, **_kwargs: device if fake.in_range else None,

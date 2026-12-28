@@ -7,7 +7,7 @@ Control a VCX-Knob smart WC (smart toilet) from Home Assistant over Bluetooth. N
 [Instructions in Chinese](README.zh-Hans.md)
 
 > [!WARNING]
-> This integration has been tested against a simulated WC only, not yet against a real one. Try the first washes and temperature changes with nobody seated.
+> This integration works with a real WC, but not every function has been checked yet. Try the first washes and temperature changes with nobody seated.
 
 ## What you need
 
@@ -43,6 +43,8 @@ Names follow the language set in Home Assistant: English by default, Simplified 
 The commands follow the **DM Toilet Control** app. Light flush, night light and pre-wet bowl are not in that app, so they may not work on every WC.
 
 **Most WCs only accept commands and never report their status.** Home Assistant then shows the last value it sent, and does not notice changes made with the remote. If your WC does report its status, sensors such as **Occupied** appear by themselves.
+
+To test whether yours reveals its status in another way, run the action **Find status reports** under **Developer tools > Actions** and use the remote while it runs.
 
 ## Options
 

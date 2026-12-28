@@ -4,13 +4,19 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
-from homeassistant.core import Event, HomeAssistant, ServiceCall
+from homeassistant.core import (
+    Event,
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, SERVICE_SEND_COMMAND
+from .const import DOMAIN, SERVICE_FIND_STATUS, SERVICE_SEND_COMMAND
 from .coordinator import VcxConfigEntry, VcxCoordinator
 
 PLATFORMS = [
@@ -48,11 +54,20 @@ SEND_COMMAND_SCHEMA = vol.Schema(
     }
 )
 
+FIND_STATUS_SCHEMA = vol.Schema(
+    {
+        vol.Required("config_entry_id"): cv.string,
+        vol.Optional("duration", default=60): vol.All(
+            vol.Coerce(int), vol.Range(min=10, max=180)
+        ),
+    }
+)
+
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration's action."""
+    """Register the integration's actions."""
 
-    async def send_command(call: ServiceCall) -> None:
+    def get_coordinator(call: ServiceCall) -> VcxCoordinator:
         entry = hass.config_entries.async_get_entry(call.data["config_entry_id"])
         if (
             entry is None
@@ -62,11 +77,24 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             raise ServiceValidationError(
                 translation_domain=DOMAIN, translation_key="entry_not_loaded"
             )
-        coordinator: VcxCoordinator = entry.runtime_data
-        await coordinator.async_send(
+        return entry.runtime_data
+
+    async def send_command(call: ServiceCall) -> None:
+        await get_coordinator(call).async_send(
             call.data["command"], call.data["d1"], call.data["d2"], call.data["d3"]
         )
 
+    async def find_status(call: ServiceCall) -> ServiceResponse:
+        return await get_coordinator(call).async_find_status(call.data["duration"])
+
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_FIND_STATUS,
+        find_status,
+        FIND_STATUS_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
     async_register_admin_service(
         hass, DOMAIN, SERVICE_SEND_COMMAND, send_command, SEND_COMMAND_SCHEMA
     )
