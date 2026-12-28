@@ -1,3 +1,5 @@
+![VCX Smart WC for Home Assistant](docs/images/banner.png)
+
 # VCX Smart WC for Home Assistant
 
 Control a VCX-Knob smart WC (smart toilet) from Home Assistant over Bluetooth. No cloud, no account, no internet connection.
@@ -5,7 +7,7 @@ Control a VCX-Knob smart WC (smart toilet) from Home Assistant over Bluetooth. N
 [Instructions in Chinese](README.zh-Hans.md)
 
 > [!WARNING]
-> Version 0.1.0 has been tested against a simulated WC only, not yet against a real one. Try the first washes and temperature changes with nobody seated.
+> This integration has been tested against a simulated WC only, not yet against a real one. Try the first washes and temperature changes with nobody seated.
 
 ## What you need
 

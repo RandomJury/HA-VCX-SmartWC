@@ -1,3 +1,5 @@
+![VCX Smart WC](docs/images/banner.png)
+
 # VCX 智能马桶 Home Assistant 集成
 
 通过蓝牙在 Home Assistant 中控制 VCX-Knob 智能马桶。无需云端、账号或互联网连接。
@@ -5,7 +7,7 @@
 [English](README.md)（以英文版为准）
 
 > [!WARNING]
-> 0.1.0 版仅在模拟马桶上测试过，尚未在真实设备上测试。首次使用清洗功能或调节温度时，请确保无人就座。
+> 本集成仅在模拟马桶上测试过，尚未在真实设备上测试。首次使用清洗功能或调节温度时，请确保无人就座。
 
 ## 要求
 

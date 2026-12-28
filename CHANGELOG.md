@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-12-28
+
+- New illustrated icon, shown in Home Assistant.
+- New banner on the GitHub page.
+
+Nothing else changed: same features and settings as 0.1.0.
+
 ## 0.1.0 - 2026-12-28
 
 First release: a new implementation based on the protocol work in NNNNzs/ha-vcx-knob 1.0.7.
