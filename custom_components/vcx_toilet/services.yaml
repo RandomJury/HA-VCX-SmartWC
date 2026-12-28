@@ -1,0 +1,21 @@
+send_command:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: vcx_toilet
+    command:
+      required: true
+      example: "1A"
+      selector:
+        text:
+    d1: &byte
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 255
+          mode: box
+    d2: *byte
+    d3: *byte

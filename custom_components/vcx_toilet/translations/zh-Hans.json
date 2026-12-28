@@ -1,0 +1,312 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "选择马桶",
+        "description": "以下 VCX-Knob 马桶在蓝牙范围内。",
+        "data": {
+          "address": "马桶"
+        }
+      },
+      "confirm": {
+        "title": "添加 {name}",
+        "description": "Home Assistant 将通过蓝牙连接 **{name}**（{address}）并读取状态。请先关闭手机应用：马桶可能一次只接受一个连接。",
+        "data": {
+          "pair": "与马桶配对"
+        },
+        "data_description": {
+          "pair": "请先保持关闭。仅当马桶能连接但不响应命令时再开启。"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接或没有响应。请确认马桶已通电、在范围内且未连接手机。"
+    },
+    "abort": {
+      "already_configured": "该马桶已设置。",
+      "already_in_progress": "该马桶正在设置中。",
+      "no_devices_found": "蓝牙范围内未发现新的 VCX-Knob 马桶。请确认其已通电且未连接手机，然后重试。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "连接设置",
+        "data": {
+          "keep_connected": "保持连接",
+          "poll_interval": "状态检查间隔",
+          "pair": "与马桶配对"
+        },
+        "data_description": {
+          "keep_connected": "响应更快。如果手机应用也需要连接，请关闭；此时 Home Assistant 仅在每次检查和发送命令时连接。",
+          "poll_interval": "读取状态的频率。",
+          "pair": "请先保持关闭。仅当马桶能连接但不响应命令时再开启。"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "air_active": {
+        "name": "空气状态"
+      },
+      "ambient_light": {
+        "name": "氛围灯"
+      },
+      "auto_ambient_light": {
+        "name": "自动氛围灯"
+      },
+      "auto_flush": {
+        "name": "自动冲水"
+      },
+      "breathing_light": {
+        "name": "呼吸氛围灯"
+      },
+      "connection": {
+        "name": "蓝牙连接"
+      },
+      "energy_saving": {
+        "name": "节能"
+      },
+      "flush_active": {
+        "name": "冲水状态"
+      },
+      "foam_active": {
+        "name": "泡沫状态"
+      },
+      "occupied": {
+        "name": "有人入座"
+      },
+      "pre_wet_enabled": {
+        "name": "润壁"
+      },
+      "radar_enabled": {
+        "name": "雷达"
+      },
+      "seat_flag": {
+        "name": "着座状态"
+      },
+      "virtual_seat": {
+        "name": "虚拟着座"
+      },
+      "water_surface": {
+        "name": "水面状态"
+      }
+    },
+    "button": {
+      "close": {
+        "name": "关闭盖板和座圈"
+      },
+      "dry": {
+        "name": "烘干"
+      },
+      "factory_reset": {
+        "name": "恢复出厂设置"
+      },
+      "foam": {
+        "name": "泡沫"
+      },
+      "front_wash": {
+        "name": "妇洗"
+      },
+      "full_flush": {
+        "name": "大冲水"
+      },
+      "light_flush": {
+        "name": "小冲水"
+      },
+      "massage": {
+        "name": "按摩"
+      },
+      "open_lid": {
+        "name": "翻盖"
+      },
+      "open_seat": {
+        "name": "翻圈"
+      },
+      "pre_wet": {
+        "name": "润壁"
+      },
+      "rear_wash": {
+        "name": "臀洗"
+      },
+      "self_clean": {
+        "name": "自洁"
+      },
+      "stop": {
+        "name": "停止"
+      }
+    },
+    "select": {
+      "dryer_level": {
+        "name": "热风档位（未确认）",
+        "state": {
+          "off": "关闭",
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        }
+      },
+      "dryer_temperature": {
+        "name": "风温",
+        "state": {
+          "off": "关闭",
+          "40": "40 °C",
+          "45": "45 °C",
+          "50": "50 °C"
+        }
+      },
+      "light_brightness": {
+        "name": "灯光亮度（未确认）",
+        "state": {
+          "off": "关闭",
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        }
+      },
+      "radar_sensitivity": {
+        "name": "雷达灵敏度（未确认）",
+        "state": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        }
+      },
+      "seat_temperature": {
+        "name": "座温",
+        "state": {
+          "off": "关闭",
+          "34": "34 °C",
+          "37": "37 °C",
+          "40": "40 °C"
+        }
+      },
+      "water_temperature": {
+        "name": "水温",
+        "state": {
+          "off": "关闭",
+          "34": "34 °C",
+          "37": "37 °C",
+          "40": "40 °C"
+        }
+      }
+    },
+    "sensor": {
+      "air_percentage": {
+        "name": "热风百分比"
+      },
+      "ambient_light_brightness": {
+        "name": "氛围灯亮度"
+      },
+      "foam_level": {
+        "name": "泡沫用量档位"
+      },
+      "foot_sensor_distance": {
+        "name": "脚感应距离档位"
+      },
+      "foot_sensor_level": {
+        "name": "脚感应档位"
+      },
+      "full_flush_lower": {
+        "name": "大冲下冲档位"
+      },
+      "full_flush_mode": {
+        "name": "大冲水模式"
+      },
+      "full_flush_volume": {
+        "name": "大冲水量档位"
+      },
+      "lid_close_force": {
+        "name": "盖板关闭强度"
+      },
+      "lid_close_time": {
+        "name": "盖板关闭时间档位"
+      },
+      "lid_open_force": {
+        "name": "盖板翻转强度"
+      },
+      "light_flush_lower": {
+        "name": "小冲下冲档位"
+      },
+      "light_flush_upper": {
+        "name": "小冲上冲档位"
+      },
+      "light_flush_volume": {
+        "name": "小冲水量档位"
+      },
+      "radar_level": {
+        "name": "雷达等级"
+      },
+      "seat_close_force": {
+        "name": "座圈关闭强度"
+      },
+      "seat_open_force": {
+        "name": "座圈翻转强度"
+      },
+      "signal_strength": {
+        "name": "信号强度"
+      },
+      "sterilization_time": {
+        "name": "杀菌时间档位"
+      },
+      "water_percentage": {
+        "name": "水量百分比"
+      },
+      "water_pressure": {
+        "name": "水压档位"
+      }
+    },
+    "switch": {
+      "auto_mode": {
+        "name": "自动模式"
+      },
+      "night_light": {
+        "name": "夜灯"
+      },
+      "voice_control": {
+        "name": "语音控制（未确认）"
+      }
+    }
+  },
+  "exceptions": {
+    "command_failed": {
+      "message": "马桶未收到命令：{error}"
+    },
+    "entry_not_loaded": {
+      "message": "该马桶未设置或未连接。"
+    },
+    "state_unknown": {
+      "message": "无法读取当前状态，因此未做任何更改。"
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "发送原始命令",
+      "description": "发送一条原始协议命令。仅供测试：错误的值可能启动喷水、加热或恢复出厂设置。",
+      "fields": {
+        "config_entry_id": {
+          "name": "马桶",
+          "description": "接收命令的马桶。"
+        },
+        "command": {
+          "name": "命令代码",
+          "description": "两位十六进制数，例如夜灯为 1A。"
+        },
+        "d1": {
+          "name": "数据字节 1",
+          "description": "0 到 255 之间的值。"
+        },
+        "d2": {
+          "name": "数据字节 2",
+          "description": "0 到 255 之间的值。"
+        },
+        "d3": {
+          "name": "数据字节 3",
+          "description": "0 到 255 之间的值。"
+        }
+      }
+    }
+  }
+}

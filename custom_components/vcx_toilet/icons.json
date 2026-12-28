@@ -1,0 +1,187 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "air_active": {
+        "default": "mdi:fan"
+      },
+      "ambient_light": {
+        "default": "mdi:lightbulb"
+      },
+      "auto_ambient_light": {
+        "default": "mdi:lightbulb-auto"
+      },
+      "auto_flush": {
+        "default": "mdi:toilet"
+      },
+      "breathing_light": {
+        "default": "mdi:lightbulb-on-outline"
+      },
+      "energy_saving": {
+        "default": "mdi:leaf"
+      },
+      "flush_active": {
+        "default": "mdi:toilet"
+      },
+      "foam_active": {
+        "default": "mdi:chart-bubble"
+      },
+      "pre_wet_enabled": {
+        "default": "mdi:water-outline"
+      },
+      "radar_enabled": {
+        "default": "mdi:radar"
+      },
+      "seat_flag": {
+        "default": "mdi:seat"
+      },
+      "virtual_seat": {
+        "default": "mdi:seat-outline"
+      },
+      "water_surface": {
+        "default": "mdi:waves"
+      }
+    },
+    "button": {
+      "close": {
+        "default": "mdi:arrow-down-bold-box"
+      },
+      "dry": {
+        "default": "mdi:hair-dryer"
+      },
+      "factory_reset": {
+        "default": "mdi:restore-alert"
+      },
+      "foam": {
+        "default": "mdi:chart-bubble"
+      },
+      "front_wash": {
+        "default": "mdi:shower-head"
+      },
+      "full_flush": {
+        "default": "mdi:toilet"
+      },
+      "light_flush": {
+        "default": "mdi:toilet"
+      },
+      "massage": {
+        "default": "mdi:vibrate"
+      },
+      "open_lid": {
+        "default": "mdi:arrow-up-bold-box"
+      },
+      "open_seat": {
+        "default": "mdi:arrow-up-bold-box-outline"
+      },
+      "pre_wet": {
+        "default": "mdi:water"
+      },
+      "rear_wash": {
+        "default": "mdi:shower-head"
+      },
+      "self_clean": {
+        "default": "mdi:sparkles"
+      },
+      "stop": {
+        "default": "mdi:stop"
+      }
+    },
+    "select": {
+      "dryer_level": {
+        "default": "mdi:fan"
+      },
+      "dryer_temperature": {
+        "default": "mdi:thermometer"
+      },
+      "light_brightness": {
+        "default": "mdi:brightness-6"
+      },
+      "radar_sensitivity": {
+        "default": "mdi:radar"
+      },
+      "seat_temperature": {
+        "default": "mdi:car-seat-heater"
+      },
+      "water_temperature": {
+        "default": "mdi:water-thermometer"
+      }
+    },
+    "sensor": {
+      "air_percentage": {
+        "default": "mdi:fan"
+      },
+      "ambient_light_brightness": {
+        "default": "mdi:brightness-percent"
+      },
+      "foam_level": {
+        "default": "mdi:chart-bubble"
+      },
+      "foot_sensor_distance": {
+        "default": "mdi:foot-print"
+      },
+      "foot_sensor_level": {
+        "default": "mdi:foot-print"
+      },
+      "full_flush_lower": {
+        "default": "mdi:water"
+      },
+      "full_flush_mode": {
+        "default": "mdi:toilet"
+      },
+      "full_flush_volume": {
+        "default": "mdi:water"
+      },
+      "lid_close_force": {
+        "default": "mdi:arrow-down"
+      },
+      "lid_close_time": {
+        "default": "mdi:timer-outline"
+      },
+      "lid_open_force": {
+        "default": "mdi:arrow-up"
+      },
+      "light_flush_lower": {
+        "default": "mdi:water-outline"
+      },
+      "light_flush_upper": {
+        "default": "mdi:water-outline"
+      },
+      "light_flush_volume": {
+        "default": "mdi:water-outline"
+      },
+      "radar_level": {
+        "default": "mdi:radar"
+      },
+      "seat_close_force": {
+        "default": "mdi:arrow-down"
+      },
+      "seat_open_force": {
+        "default": "mdi:arrow-up"
+      },
+      "sterilization_time": {
+        "default": "mdi:shield-sun"
+      },
+      "water_percentage": {
+        "default": "mdi:water-percent"
+      },
+      "water_pressure": {
+        "default": "mdi:gauge"
+      }
+    },
+    "switch": {
+      "auto_mode": {
+        "default": "mdi:autorenew"
+      },
+      "night_light": {
+        "default": "mdi:lightbulb-night"
+      },
+      "voice_control": {
+        "default": "mdi:microphone"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "service": "mdi:console-line"
+    }
+  }
+}
