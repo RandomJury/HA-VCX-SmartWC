@@ -1,4 +1,4 @@
-"""Buttons that trigger one action on the toilet."""
+"""Buttons that trigger one action on the WC."""
 
 from dataclasses import dataclass
 
@@ -35,7 +35,7 @@ BUTTONS = (
     VcxButtonDescription(key="close", command=Command.CLOSE),
     VcxButtonDescription(key="pre_wet", command=Command.PRE_WET),
     VcxButtonDescription(key="self_clean", command=Command.SELF_CLEAN),
-    # Wipes the toilet's settings with one press, so it must be enabled first.
+    # Wipes the WC's settings with one press, so it must be enabled first.
     VcxButtonDescription(
         key="factory_reset",
         command=Command.FACTORY_RESET,

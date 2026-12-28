@@ -1,4 +1,4 @@
-"""Bluetooth connection to the toilet.
+"""Bluetooth connection to the WC.
 
 All traffic goes through Home Assistant's own Bluetooth stack, so local
 adapters and ESPHome Bluetooth proxies both work. Nothing here uses a network.
@@ -40,15 +40,15 @@ BLE_ERRORS: Final = (*BLEAK_RETRY_EXCEPTIONS, NotImplementedError)
 
 
 class VcxError(Exception):
-    """The toilet could not be reached or did not answer."""
+    """The WC could not be reached or did not answer."""
 
 
 class VcxNotFoundError(VcxError):
-    """No Bluetooth adapter or proxy can currently see the toilet."""
+    """No Bluetooth adapter or proxy can currently see the WC."""
 
 
 class VcxClient:
-    """Send commands to one toilet and keep track of its reported state."""
+    """Send commands to one WC and keep track of its reported state."""
 
     def __init__(
         self,
@@ -93,7 +93,7 @@ class VcxClient:
             if not self._received:
                 # A link that no longer answers is useless: start fresh next time.
                 await self._close()
-                raise VcxError("The toilet did not answer the status query")
+                raise VcxError("The WC did not answer the status query")
             return dict(self.state)
 
     async def disconnect(self) -> None:
@@ -105,7 +105,7 @@ class VcxClient:
         if self._client is not None and self._client.is_connected:
             return self._client
         if (device := self._get_device()) is None:
-            raise VcxNotFoundError("The toilet is not in Bluetooth range")
+            raise VcxNotFoundError("The WC is not in Bluetooth range")
 
         client: BleakClient | None = None
         try:
@@ -142,7 +142,7 @@ class VcxClient:
         return client
 
     async def _try_pair(self, client: BleakClient) -> None:
-        """Bond with the toilet; some units refuse, yet still accept commands."""
+        """Bond with the WC; some units refuse, yet still accept commands."""
         try:
             await client.pair()
         except BLE_ERRORS as err:

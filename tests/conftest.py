@@ -1,4 +1,4 @@
-"""Shared fixtures: a simulated toilet behind Home Assistant's Bluetooth API."""
+"""Shared fixtures: a simulated WC behind Home Assistant's Bluetooth API."""
 
 from collections.abc import Generator
 from types import SimpleNamespace
@@ -9,9 +9,9 @@ from bleak.exc import BleakError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.vcx_toilet import client as client_module
-from custom_components.vcx_toilet.const import DOMAIN
-from custom_components.vcx_toilet.protocol import NOTIFY_UUID, WRITE_UUID, checksum
+from custom_components.vcx_smartwc import client as client_module
+from custom_components.vcx_smartwc.const import DOMAIN
+from custom_components.vcx_smartwc.protocol import NOTIFY_UUID, WRITE_UUID, checksum
 from homeassistant.const import CONF_ADDRESS
 
 ADDRESS = "AA:BB:CC:DD:EE:FF"
@@ -19,13 +19,13 @@ NAME = "VCX-Knob-1234"
 
 
 def status(kind: int, d1: int = 0, d2: int = 0, d3: int = 0) -> bytes:
-    """Build a status frame as the toilet would send it."""
+    """Build a status frame as the WC would send it."""
     body = bytes((0xAA, 0x08, 0x88, kind, d1, d2, d3))
     return body + bytes((checksum(body),))
 
 
-class FakeToilet:
-    """Simulates the toilet's side of the Bluetooth connection."""
+class FakeWC:
+    """Simulates the WC's side of the Bluetooth connection."""
 
     def __init__(self) -> None:
         self.in_range = True
@@ -116,9 +116,9 @@ def _bluetooth(enable_bluetooth: None) -> None:
 
 
 @pytest.fixture
-def toilet() -> Generator[FakeToilet]:
-    """Provide a simulated toilet."""
-    fake = FakeToilet()
+def wc() -> Generator[FakeWC]:
+    """Provide a simulated WC."""
+    fake = FakeWC()
     device = BLEDevice(ADDRESS, NAME, {})
     with (
         patch.object(client_module, "establish_connection", fake.establish),
@@ -134,7 +134,7 @@ def toilet() -> Generator[FakeToilet]:
 
 @pytest.fixture
 def entry() -> MockConfigEntry:
-    """Provide a configured toilet."""
+    """Provide a configured WC."""
     return MockConfigEntry(
         domain=DOMAIN, title=NAME, unique_id=ADDRESS, data={CONF_ADDRESS: ADDRESS}
     )

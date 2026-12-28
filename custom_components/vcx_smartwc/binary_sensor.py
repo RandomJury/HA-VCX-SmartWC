@@ -1,4 +1,4 @@
-"""Binary sensors of the toilet."""
+"""Binary sensors of the WC."""
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -68,7 +68,7 @@ async def async_setup_entry(
 
 
 class VcxStatusFlag(VcxEntity, BinarySensorEntity):
-    """One on/off value from the toilet's status."""
+    """One on/off value from the WC's status."""
 
     @property
     def is_on(self) -> bool | None:
@@ -78,7 +78,7 @@ class VcxStatusFlag(VcxEntity, BinarySensorEntity):
 
 
 class VcxConnectionSensor(VcxEntity, BinarySensorEntity):
-    """Whether the toilet can be reached."""
+    """Whether the WC can be reached."""
 
     @property
     def available(self) -> bool:
@@ -87,7 +87,7 @@ class VcxConnectionSensor(VcxEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        """Return whether the toilet is connected or answered the last poll."""
+        """Return whether the WC is connected or answered the last poll."""
         if self.coordinator.keep_connected:
             return self.coordinator.client.is_connected
         return self.coordinator.last_update_success

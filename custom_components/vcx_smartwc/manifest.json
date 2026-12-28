@@ -1,6 +1,6 @@
 {
-  "domain": "vcx_toilet",
-  "name": "VCX Smart Toilet",
+  "domain": "vcx_smartwc",
+  "name": "VCX Smart WC",
   "bluetooth": [
     {
       "local_name": "VCX-Knob*",

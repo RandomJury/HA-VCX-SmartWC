@@ -4,7 +4,7 @@ send_command:
       required: true
       selector:
         config_entry:
-          integration: vcx_toilet
+          integration: vcx_smartwc
     command:
       required: true
       example: "1A"

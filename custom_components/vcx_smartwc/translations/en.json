@@ -3,30 +3,30 @@
     "flow_title": "{name}",
     "step": {
       "user": {
-        "title": "Choose your toilet",
-        "description": "These VCX-Knob toilets are in Bluetooth range.",
+        "title": "Choose your WC",
+        "description": "These VCX-Knob WCs are in Bluetooth range.",
         "data": {
-          "address": "Toilet"
+          "address": "WC"
         }
       },
       "confirm": {
         "title": "Add {name}",
-        "description": "Home Assistant will now connect to **{name}** ({address}) over Bluetooth and read its status. Close the phone app first: the toilet may accept only one connection at a time.",
+        "description": "Home Assistant will now connect to **{name}** ({address}) over Bluetooth and read its status. Close the phone app first: the WC may accept only one connection at a time.",
         "data": {
-          "pair": "Pair with the toilet"
+          "pair": "Pair with the WC"
         },
         "data_description": {
-          "pair": "Leave this off at first. Turn it on only if the toilet connects but ignores commands."
+          "pair": "Leave this off at first. Turn it on only if the WC connects but ignores commands."
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not connect or got no answer. Check that the toilet is powered on, in range and not connected to a phone."
+      "cannot_connect": "Could not connect or got no answer. Check that the WC is powered on, in range and not connected to a phone."
     },
     "abort": {
-      "already_configured": "This toilet is already set up.",
-      "already_in_progress": "Setup of this toilet is already in progress.",
-      "no_devices_found": "No new VCX-Knob toilet found in Bluetooth range. Check that it is powered on and not connected to a phone, then try again."
+      "already_configured": "This WC is already set up.",
+      "already_in_progress": "Setup of this WC is already in progress.",
+      "no_devices_found": "No new VCX-Knob WC found in Bluetooth range. Check that it is powered on and not connected to a phone, then try again."
     }
   },
   "options": {
@@ -36,12 +36,12 @@
         "data": {
           "keep_connected": "Stay connected",
           "poll_interval": "Status check interval",
-          "pair": "Pair with the toilet"
+          "pair": "Pair with the WC"
         },
         "data_description": {
           "keep_connected": "Gives faster reactions. Turn it off if the phone app needs to connect too; Home Assistant then connects only for each check and command.",
           "poll_interval": "How often the status is read.",
-          "pair": "Leave this off at first. Turn it on only if the toilet connects but ignores commands."
+          "pair": "Leave this off at first. Turn it on only if the WC connects but ignores commands."
         }
       }
     }
@@ -272,10 +272,10 @@
   },
   "exceptions": {
     "command_failed": {
-      "message": "The toilet did not receive the command: {error}"
+      "message": "The WC did not receive the command: {error}"
     },
     "entry_not_loaded": {
-      "message": "This toilet is not set up or not connected."
+      "message": "This WC is not set up or not connected."
     },
     "state_unknown": {
       "message": "The current state could not be read, so nothing was changed."
@@ -287,8 +287,8 @@
       "description": "Sends one raw protocol command. For testing only: wrong values can start water, heating or a factory reset.",
       "fields": {
         "config_entry_id": {
-          "name": "Toilet",
-          "description": "The toilet that receives the command."
+          "name": "WC",
+          "description": "The WC that receives the command."
         },
         "command": {
           "name": "Command code",

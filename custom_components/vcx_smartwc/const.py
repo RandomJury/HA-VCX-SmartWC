@@ -1,10 +1,10 @@
-"""Constants for the VCX Smart Toilet integration."""
+"""Constants for the VCX Smart WC integration."""
 
 from typing import Final
 
-DOMAIN: Final = "vcx_toilet"
+DOMAIN: Final = "vcx_smartwc"
 MANUFACTURER: Final = "VCX"
-MODEL: Final = "Knob smart toilet"
+MODEL: Final = "Knob smart WC"
 
 LOCAL_NAME_PREFIX: Final = "VCX-Knob"
 

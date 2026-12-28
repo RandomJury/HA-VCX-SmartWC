@@ -5,15 +5,15 @@ import re
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.vcx_toilet.const import DOMAIN
-from custom_components.vcx_toilet.diagnostics import async_get_config_entry_diagnostics
+from custom_components.vcx_smartwc.const import DOMAIN
+from custom_components.vcx_smartwc.diagnostics import async_get_config_entry_diagnostics
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
 
-from .conftest import ADDRESS, FakeToilet, status
+from .conftest import ADDRESS, FakeWC, status
 
 PREFIX = "vcx_knob_1234"
 CHINESE = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]")
@@ -34,9 +34,7 @@ async def call(hass: HomeAssistant, domain: str, service: str, key: str, **data)
     )
 
 
-async def test_states(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
-) -> None:
+async def test_states(hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry) -> None:
     await setup(hass, entry)
 
     def state(entity_id: str) -> str:
@@ -52,7 +50,7 @@ async def test_states(
 
 
 async def test_every_entity_is_named_in_both_languages(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
     english = await async_get_translations(hass, "en", "entity", {DOMAIN})
@@ -67,7 +65,7 @@ async def test_every_entity_is_named_in_both_languages(
 
 
 async def test_chinese_home_assistant_shows_chinese(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     hass.config.language = "zh-Hans"
     await setup(hass, entry)
@@ -76,7 +74,7 @@ async def test_chinese_home_assistant_shows_chinese(
 
 
 async def test_risky_entities_are_disabled(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
     registry = er.async_get(hass)
@@ -92,61 +90,61 @@ async def test_risky_entities_are_disabled(
 
 
 async def test_commands(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
-    assert toilet.commands == []  # Setting up must never move or start anything.
+    assert wc.commands == []  # Setting up must never move or start anything.
     await call(hass, "button", "press", "full_flush")
     await call(hass, "select", "select_option", "seat_temperature", option="40")
     await call(hass, "switch", "turn_on", "automatic_mode")
-    assert toilet.commands == [b"\x07\0\0\0", b"\x30\x03\0\0", b"\x08\x01\0\0"]
+    assert wc.commands == [b"\x07\0\0\0", b"\x30\x03\0\0", b"\x08\x01\0\0"]
     assert hass.states.get(f"switch.{PREFIX}_automatic_mode").state == "on"
-    assert not any(response for _, response in toilet.writes)
+    assert not any(response for _, response in wc.writes)
 
 
 async def test_night_light_never_toggles_the_wrong_way(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
     await call(hass, "switch", "turn_on", "night_light")
     await call(hass, "switch", "turn_on", "night_light")
-    assert toilet.commands == [b"\x1a\x01\0\0"]
+    assert wc.commands == [b"\x1a\x01\0\0"]
     # Switched off with the remote, without telling Home Assistant.
-    toilet.frames[1][1] = 0
+    wc.frames[1][1] = 0
     await call(hass, "switch", "turn_off", "night_light")
-    assert len(toilet.commands) == 1
-    toilet.silent = True
+    assert len(wc.commands) == 1
+    wc.silent = True
     with pytest.raises(HomeAssistantError):
         await call(hass, "switch", "turn_on", "night_light")
-    assert len(toilet.commands) == 1
+    assert len(wc.commands) == 1
 
 
 async def test_pushed_changes_show_immediately(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
-    toilet.push(status(1))
+    wc.push(status(1))
     await hass.async_block_till_done()
     assert hass.states.get(f"binary_sensor.{PREFIX}_occupied").state == "off"
 
 
 async def test_reconnects_after_a_drop(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
-    toilet.drop()
+    wc.drop()
     await hass.async_block_till_done()
     assert hass.states.get(f"binary_sensor.{PREFIX}_connection").state == "off"
     await call(hass, "button", "press", "stop")
-    assert toilet.connect_calls == 2
-    assert toilet.commands == [b"\x09\0\0\0"]
+    assert wc.connect_calls == 2
+    assert wc.commands == [b"\x09\0\0\0"]
 
 
 async def test_failed_command_is_reported(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
-    toilet.fail_write = True
+    wc.fail_write = True
     with pytest.raises(HomeAssistantError):
         await call(hass, "button", "press", "stop")
 
@@ -162,33 +160,33 @@ async def test_failed_command_is_reported(
 )
 async def test_setup_retries_and_leaves_no_connection(
     hass: HomeAssistant,
-    toilet: FakeToilet,
+    wc: FakeWC,
     entry: MockConfigEntry,
     attribute: str,
     value: bool,
 ) -> None:
-    setattr(toilet, attribute, value)
+    setattr(wc, attribute, value)
     await setup(hass, entry)
     assert entry.state is ConfigEntryState.SETUP_RETRY
-    assert not toilet.is_connected
+    assert not wc.is_connected
 
 
 async def test_unload_disconnects(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
-    assert not toilet.is_connected
+    assert not wc.is_connected
 
 
 async def test_raw_command_action(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
     data = {"config_entry_id": entry.entry_id, "command": "0A", "d1": 3}
     await hass.services.async_call(DOMAIN, "send_command", data, blocking=True)
-    assert toilet.commands == [b"\x0a\x03\0\0"]
+    assert wc.commands == [b"\x0a\x03\0\0"]
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
             DOMAIN, "send_command", data | {"config_entry_id": "x"}, blocking=True
@@ -198,11 +196,11 @@ async def test_raw_command_action(
             await hass.services.async_call(
                 DOMAIN, "send_command", data | bad, blocking=True
             )
-    assert len(toilet.commands) == 1
+    assert len(wc.commands) == 1
 
 
 async def test_diagnostics_hide_the_address(
-    hass: HomeAssistant, toilet: FakeToilet, entry: MockConfigEntry
+    hass: HomeAssistant, wc: FakeWC, entry: MockConfigEntry
 ) -> None:
     await setup(hass, entry)
     result = await async_get_config_entry_diagnostics(hass, entry)

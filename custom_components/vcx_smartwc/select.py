@@ -1,4 +1,4 @@
-"""Settings of the toilet with a fixed list of choices."""
+"""Settings of the WC with a fixed list of choices."""
 
 from dataclasses import dataclass
 
@@ -85,7 +85,7 @@ async def async_setup_entry(
 
 
 class VcxSelect(VcxEntity, SelectEntity):
-    """A setting of the toilet."""
+    """A setting of the WC."""
 
     entity_description: VcxSelectDescription
 

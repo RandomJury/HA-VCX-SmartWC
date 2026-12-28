@@ -37,7 +37,7 @@ from .const import (
 
 
 class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Add a toilet, either discovered or picked from a list."""
+    """Add a WC, either discovered or picked from a list."""
 
     VERSION = 1
 
@@ -55,7 +55,7 @@ class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_bluetooth(
         self, discovery_info: BluetoothServiceInfoBleak
     ) -> ConfigFlowResult:
-        """Handle a toilet that Home Assistant discovered."""
+        """Handle a WC that Home Assistant discovered."""
         await self.async_set_unique_id(discovery_info.address)
         self._abort_if_unique_id_configured()
         self._selected = discovery_info
@@ -65,7 +65,7 @@ class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Let the user pick one of the toilets in range."""
+        """Let the user pick one of the WCs in range."""
         if user_input is not None:
             self._selected = self._devices[user_input[CONF_ADDRESS]]
             await self.async_set_unique_id(
@@ -102,7 +102,7 @@ class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Test the connection, then add the toilet."""
+        """Test the connection, then add the WC."""
         assert self._selected is not None
         info = self._selected
         errors: dict[str, str] = {}

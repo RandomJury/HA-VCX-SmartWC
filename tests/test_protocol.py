@@ -2,7 +2,7 @@
 
 import pytest
 
-from custom_components.vcx_toilet.protocol import (
+from custom_components.vcx_smartwc.protocol import (
     Command,
     FrameReader,
     build_command,

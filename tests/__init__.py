@@ -1,1 +1,1 @@
-"""Tests for the VCX Smart Toilet integration."""
+"""Tests for the VCX Smart WC integration."""

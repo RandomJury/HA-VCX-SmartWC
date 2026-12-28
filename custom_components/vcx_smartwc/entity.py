@@ -1,4 +1,4 @@
-"""Base entity for the VCX Smart Toilet integration."""
+"""Base entity for the VCX Smart WC integration."""
 
 from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
@@ -9,7 +9,7 @@ from .coordinator import VcxCoordinator
 
 
 class VcxEntity(CoordinatorEntity[VcxCoordinator]):
-    """An entity that belongs to the toilet.
+    """An entity that belongs to the WC.
 
     Names come from the translation files, never from code.
     """

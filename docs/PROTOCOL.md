@@ -40,7 +40,7 @@ Named by the original author but not used here: `0A` water pressure, `0C` nozzle
 
 ## Status types
 
-The decoding is in [`protocol.py`](../custom_components/vcx_toilet/protocol.py).
+The decoding is in [`protocol.py`](../custom_components/vcx_smartwc/protocol.py).
 
 | Type | Content |
 | --- | --- |

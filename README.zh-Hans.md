@@ -16,10 +16,10 @@
 ## 安装
 
 1. 在 HACS 右上角菜单中选择**自定义存储库**。
-2. 添加 `https://github.com/RandomJury/HA-VCX-SmartWC`，类型选择**集成**，然后下载 **VCX Smart Toilet**。
+2. 添加 `https://github.com/RandomJury/HA-VCX-SmartWC`，类型选择**集成**，然后下载 **VCX Smart WC**。
 3. 重启 Home Assistant。
 4. 关闭马桶的手机应用，因为马桶可能一次只接受一个连接。
-5. 打开**设置 > 设备与服务**，马桶应显示为已发现。如果没有，请选择**添加集成**并搜索 **VCX Smart Toilet**。
+5. 打开**设置 > 设备与服务**，马桶应显示为已发现。如果没有，请选择**添加集成**并搜索 **VCX Smart WC**。
 
 如果之前使用过 `ha-vcx-knob`，请先将其删除。实体名称已更改，自动化需要相应更新。
 

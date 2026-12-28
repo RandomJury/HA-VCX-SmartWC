@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-ROOT = Path(__file__).parent.parent / "custom_components" / "vcx_toilet"
+ROOT = Path(__file__).parent.parent / "custom_components" / "vcx_smartwc"
 SOURCES = sorted(ROOT.rglob("*.py"))
 CHINESE = re.compile(r"[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]")
 

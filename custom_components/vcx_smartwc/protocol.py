@@ -1,4 +1,4 @@
-"""Wire protocol of the VCX-Knob toilet.
+"""Wire protocol of the VCX-Knob WC.
 
 This module is pure Python: no Home Assistant, Bluetooth or I/O imports.
 
@@ -30,7 +30,7 @@ type State = dict[str, StateValue]
 
 
 class Command(IntEnum):
-    """Command codes understood by the toilet."""
+    """Command codes understood by the WC."""
 
     FRONT_WASH = 0x01
     REAR_WASH = 0x02

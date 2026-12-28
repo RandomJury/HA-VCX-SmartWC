@@ -1,4 +1,4 @@
-"""Polling and command handling for one toilet."""
+"""Polling and command handling for one WC."""
 
 from datetime import timedelta
 import logging
@@ -25,14 +25,14 @@ from .protocol import State
 
 _LOGGER = logging.getLogger(__name__)
 
-# Give the toilet a moment to act before reading its state back.
+# Give the WC a moment to act before reading its state back.
 REFRESH_DELAY = 1.5
 
 type VcxConfigEntry = ConfigEntry[VcxCoordinator]
 
 
 class VcxCoordinator(DataUpdateCoordinator[State]):
-    """Keep the state of one toilet up to date."""
+    """Keep the state of one WC up to date."""
 
     config_entry: VcxConfigEntry
 
@@ -83,7 +83,7 @@ class VcxCoordinator(DataUpdateCoordinator[State]):
 
     @callback
     def _handle_state(self) -> None:
-        """Publish changes the toilet reports by itself, without a poll."""
+        """Publish changes the WC reports by itself, without a poll."""
         if self.data is not None:
             self.data = dict(self.client.state)
             self.async_update_listeners()

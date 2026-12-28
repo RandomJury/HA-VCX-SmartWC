@@ -1,4 +1,4 @@
-"""Switches of the toilet."""
+"""Switches of the WC."""
 
 from dataclasses import dataclass
 from typing import Any
@@ -58,7 +58,7 @@ async def async_setup_entry(
 
 
 class VcxSwitch(VcxEntity, SwitchEntity):
-    """An on/off setting of the toilet."""
+    """An on/off setting of the WC."""
 
     entity_description: VcxSwitchDescription
 

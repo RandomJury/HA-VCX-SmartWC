@@ -1,4 +1,4 @@
-"""Local Bluetooth control for VCX-Knob smart toilets."""
+"""Local Bluetooth control for VCX-Knob smart WCs."""
 
 import voluptuous as vol
 
@@ -74,7 +74,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: VcxConfigEntry) -> bool:
-    """Set up one toilet."""
+    """Set up one WC."""
     coordinator = VcxCoordinator(hass, entry)
 
     async def stop(_event: Event) -> None:
@@ -90,7 +90,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VcxConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: VcxConfigEntry) -> bool:
-    """Unload one toilet."""
+    """Unload one WC."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 

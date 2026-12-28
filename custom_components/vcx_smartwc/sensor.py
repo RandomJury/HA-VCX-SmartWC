@@ -1,4 +1,4 @@
-"""Sensors of the toilet."""
+"""Sensors of the WC."""
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -27,7 +27,7 @@ SIGNAL_STRENGTH = SensorEntityDescription(
     entity_category=EntityCategory.DIAGNOSTIC,
 )
 
-# Raw level numbers. The toilet does not say which unit they stand for.
+# Raw level numbers. The WC does not say which unit they stand for.
 _RAW_LEVELS = (
     "radar_level",
     "lid_close_time",
@@ -93,7 +93,7 @@ async def async_setup_entry(
 
 
 class VcxSensor(VcxEntity, SensorEntity):
-    """One number from the toilet's status."""
+    """One number from the WC's status."""
 
     @property
     def native_value(self) -> int | None:
