@@ -35,15 +35,14 @@ Names follow the language set in Home Assistant: English by default, Simplified 
 
 | Type | Enabled from the start | Available, but disabled |
 | --- | --- | --- |
-| Buttons | Full flush, light flush, front wash, rear wash, massage, dry, stop, foam, open lid, open seat, close lid and seat, pre-wet bowl, self-clean | Factory reset |
-| Settings | Water, seat and dryer temperature | Dryer strength, light brightness, radar sensitivity (all unconfirmed) |
-| Switches | Night light, automatic mode | Voice control (unconfirmed) |
-| Binary sensors | Occupied, connection | 13 status flags |
-| Sensors | Signal strength, dryer output, water output, water pressure level, ambient light brightness | 16 raw levels |
+| Buttons | Flush, front wash, rear wash, child wash, massage, dry, stop, foam, lid, seat, self-clean, automatic mode, light, energy saving, power | Light flush, night light, pre-wet bowl; steps for volume, flush time, radar sensitivity and lid closing time |
+| Settings | Water, seat and dryer temperature, water pressure, nozzle position | |
+| Switches | Automatic flush, automatic foam, automatic night light | |
+| Status | Connection, signal strength | |
 
-**Unconfirmed** means that the original author guessed the command code. Enable these only if you want to help test them.
+The commands follow the **DM Toilet Control** app. Light flush, night light and pre-wet bowl are not in that app, so they may not work on every WC.
 
-The WC does not report automatic mode, so Home Assistant shows the last value it sent.
+**Most WCs only accept commands and never report their status.** Home Assistant then shows the last value it sent, and does not notice changes made with the remote. If your WC does report its status, sensors such as **Occupied** appear by themselves.
 
 ## Options
 
@@ -51,22 +50,21 @@ Under **Settings > Devices & services > VCX Smart WC > Configure**:
 
 - **Stay connected** (on): faster reactions. Turn it off if you also use the phone app.
 - **Status check interval** (30 seconds)
-- **Pair with the WC** (off): turn it on only if the WC connects but ignores commands.
+- **Pair with the WC** (off): normally not needed.
 
 ## Example automation
 
 ```yaml
-alias: Close the WC after use
+alias: Warm the seat in the morning
 triggers:
-  - trigger: state
-    entity_id: binary_sensor.vcx_knob_occupied
-    from: "on"
-    to: "off"
-    for: "00:05:00"
+  - trigger: time
+    at: "06:30:00"
 actions:
-  - action: button.press
+  - action: select.select_option
     target:
-      entity_id: button.vcx_knob_close_lid_and_seat
+      entity_id: select.vcx_knob_seat_temperature
+    data:
+      option: "37"
 ```
 
 Your entity IDs depend on the WC's Bluetooth name.
@@ -88,13 +86,23 @@ Home Assistant cannot see the WC over Bluetooth.
 3. Bring Bluetooth closer. Move the Home Assistant device or its USB Bluetooth adapter towards the bathroom, or place an ESPHome Bluetooth proxy (a small ESP32 board) near the WC.
 4. Check that the WC's Bluetooth name starts with `VCX-Knob`, using a Bluetooth scanner app such as nRF Connect. Other names are not supported.
 
+### Setup says the connection failed
+
+The message shows the reason. Try these in order:
+
+1. Fully close the phone app, or turn off Bluetooth on the phone.
+2. Switch the WC off at the mains for 10 seconds. This ends any connection that is still open.
+3. Bring an adapter or Bluetooth proxy closer. An ESPHome proxy needs `active: true` under `bluetooth_proxy`.
+
+### Does the WC need to be paired?
+
+Normally not. The phone app connects without pairing, and so does this integration. There is nothing to confirm on the WC or its remote. Pairing the remote control is separate and does not affect Bluetooth control.
+
 ### It connects, but buttons do nothing
 
-Some WCs may accept commands only from a paired device.
-
-1. Go to **Settings > Devices & services > VCX Smart WC > Configure**.
-2. Turn on **Pair with the WC** and save.
-3. Try something harmless, such as the night light switch.
+1. Try **Light** first, because you can see the result right away.
+2. Check that the phone app can control the WC. Close the app again afterwards.
+3. As a last resort, turn on **Pair with the WC** under **Settings > Devices & services > VCX Smart WC > Configure**.
 
 ### Something else is wrong
 
@@ -109,6 +117,11 @@ Record a log, which shows what happened between Home Assistant and the WC.
 
 ## Credits
 
-The Bluetooth protocol was worked out by [NNNNzs/ha-vcx-knob](https://github.com/NNNNzs/ha-vcx-knob) (MIT). This project is a separate implementation based on that work. It is not affiliated with or endorsed by VCX.
+This is a separate implementation based on the work of three MIT-licensed projects:
+
+- [NNNNzs/ha-vcx-knob](https://github.com/NNNNzs/ha-vcx-knob): the protocol and status reports
+- [rafal83/ha-smart-toilet-ble](https://github.com/rafal83/ha-smart-toilet-ble) and [AidenShaw2020/ha-vcx-knob-mod](https://github.com/AidenShaw2020/ha-vcx-knob-mod): the commands used by the DM Toilet Control app
+
+It is not affiliated with or endorsed by VCX or the makers of the app.
 
 [MIT license](LICENSE) · [Protocol](docs/PROTOCOL.md) · [Changelog](CHANGELOG.md)

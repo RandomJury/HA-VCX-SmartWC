@@ -22,23 +22,81 @@ class VcxButtonDescription(ButtonEntityDescription):
 
 
 BUTTONS = (
-    VcxButtonDescription(key="full_flush", command=Command.FULL_FLUSH),
-    VcxButtonDescription(key="light_flush", command=Command.LIGHT_FLUSH),
+    VcxButtonDescription(key="flush", command=Command.FLUSH),
     VcxButtonDescription(key="front_wash", command=Command.FRONT_WASH),
     VcxButtonDescription(key="rear_wash", command=Command.REAR_WASH),
+    VcxButtonDescription(key="child_wash", command=Command.CHILD_WASH),
     VcxButtonDescription(key="massage", command=Command.MASSAGE),
     VcxButtonDescription(key="dry", command=Command.DRY),
     VcxButtonDescription(key="stop", command=Command.STOP),
     VcxButtonDescription(key="foam", command=Command.FOAM),
-    VcxButtonDescription(key="open_lid", command=Command.OPEN_LID),
-    VcxButtonDescription(key="open_seat", command=Command.OPEN_SEAT),
-    VcxButtonDescription(key="close", command=Command.CLOSE),
-    VcxButtonDescription(key="pre_wet", command=Command.PRE_WET),
+    VcxButtonDescription(key="lid", command=Command.LID),
+    VcxButtonDescription(key="seat", command=Command.SEAT),
     VcxButtonDescription(key="self_clean", command=Command.SELF_CLEAN),
-    # Wipes the WC's settings with one press, so it must be enabled first.
+    VcxButtonDescription(key="auto_mode", command=Command.AUTO_MODE),
+    VcxButtonDescription(key="light", command=Command.LIGHT),
+    VcxButtonDescription(key="energy_saving", command=Command.ENERGY_SAVING),
+    VcxButtonDescription(key="power", command=Command.POWER),
+    # Not in the DM Toilet Control app, so they may not work on every WC.
     VcxButtonDescription(
-        key="factory_reset",
-        command=Command.FACTORY_RESET,
+        key="light_flush",
+        command=Command.LIGHT_FLUSH,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="night_light",
+        command=Command.NIGHT_LIGHT,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="pre_wet", command=Command.PRE_WET, entity_registry_enabled_default=False
+    ),
+    # Settings that the app changes one step at a time.
+    VcxButtonDescription(
+        key="volume_up",
+        command=Command.VOLUME_UP,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="volume_down",
+        command=Command.VOLUME_DOWN,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="flush_time_up",
+        command=Command.FLUSH_TIME_UP,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="flush_time_down",
+        command=Command.FLUSH_TIME_DOWN,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="radar_up",
+        command=Command.RADAR_UP,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="radar_down",
+        command=Command.RADAR_DOWN,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="auto_close_up",
+        command=Command.AUTO_CLOSE_UP,
+        entity_category=EntityCategory.CONFIG,
+        entity_registry_enabled_default=False,
+    ),
+    VcxButtonDescription(
+        key="auto_close_down",
+        command=Command.AUTO_CLOSE_DOWN,
         entity_category=EntityCategory.CONFIG,
         entity_registry_enabled_default=False,
     ),
@@ -61,4 +119,4 @@ class VcxButton(VcxEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Send the command."""
-        await self.coordinator.async_send(self.entity_description.command)
+        await self.coordinator.async_send_action(self.entity_description.command)

@@ -11,17 +11,13 @@
       },
       "confirm": {
         "title": "添加 {name}",
-        "description": "Home Assistant 将通过蓝牙连接 **{name}**（{address}）并读取状态。请先关闭手机应用：马桶可能一次只接受一个连接。",
-        "data": {
-          "pair": "与马桶配对"
-        },
-        "data_description": {
-          "pair": "请先保持关闭。仅当马桶能连接但不响应命令时再开启。"
-        }
+        "description": "Home Assistant 将通过蓝牙连接 **{name}**（{address}），无需配对。请先关闭手机应用：马桶可能一次只接受一个连接。"
       }
     },
     "error": {
-      "cannot_connect": "无法连接或没有响应。请确认马桶已通电、在范围内且未连接手机。"
+      "cannot_connect": "蓝牙连接失败：{details}。请将适配器或蓝牙代理移近，关闭手机应用，或将马桶断电 10 秒，然后重试。",
+      "not_in_range": "Home Assistant 当前无法发现马桶。请将适配器或蓝牙代理移近并关闭手机应用，然后重试。",
+      "unsupported": "已连接，但该设备不支持所需协议：{details}。"
     },
     "abort": {
       "already_configured": "该马桶已设置。",
@@ -41,7 +37,7 @@
         "data_description": {
           "keep_connected": "响应更快。如果手机应用也需要连接，请关闭；此时 Home Assistant 仅在每次检查和发送命令时连接。",
           "poll_interval": "读取状态的频率。",
-          "pair": "请先保持关闭。仅当马桶能连接但不响应命令时再开启。"
+          "pair": "通常不需要：手机应用也不进行配对。仅当马桶能连接但不响应任何命令时再尝试。"
         }
       }
     }
@@ -92,17 +88,38 @@
       },
       "water_surface": {
         "name": "水面状态"
+      },
+      "night_light": {
+        "name": "夜灯"
       }
     },
     "button": {
-      "close": {
-        "name": "关闭盖板和座圈"
+      "auto_close_down": {
+        "name": "自动关盖时间减"
+      },
+      "auto_close_up": {
+        "name": "自动关盖时间加"
+      },
+      "auto_mode": {
+        "name": "自动模式"
+      },
+      "child_wash": {
+        "name": "童洗"
       },
       "dry": {
         "name": "烘干"
       },
-      "factory_reset": {
-        "name": "恢复出厂设置"
+      "energy_saving": {
+        "name": "节能"
+      },
+      "flush": {
+        "name": "冲水"
+      },
+      "flush_time_down": {
+        "name": "冲水时间减"
+      },
+      "flush_time_up": {
+        "name": "冲水时间加"
       },
       "foam": {
         "name": "泡沫"
@@ -110,8 +127,11 @@
       "front_wash": {
         "name": "妇洗"
       },
-      "full_flush": {
-        "name": "大冲水"
+      "lid": {
+        "name": "翻盖"
+      },
+      "light": {
+        "name": "灯光"
       },
       "light_flush": {
         "name": "小冲水"
@@ -119,59 +139,48 @@
       "massage": {
         "name": "按摩"
       },
-      "open_lid": {
-        "name": "翻盖"
+      "night_light": {
+        "name": "夜灯"
       },
-      "open_seat": {
-        "name": "翻圈"
+      "power": {
+        "name": "电源"
       },
       "pre_wet": {
         "name": "润壁"
       },
+      "radar_down": {
+        "name": "雷达灵敏度减"
+      },
+      "radar_up": {
+        "name": "雷达灵敏度加"
+      },
       "rear_wash": {
         "name": "臀洗"
+      },
+      "seat": {
+        "name": "翻圈"
       },
       "self_clean": {
         "name": "自洁"
       },
       "stop": {
         "name": "停止"
+      },
+      "volume_down": {
+        "name": "音量减"
+      },
+      "volume_up": {
+        "name": "音量加"
       }
     },
     "select": {
-      "dryer_level": {
-        "name": "热风档位（未确认）",
-        "state": {
-          "off": "关闭",
-          "low": "低",
-          "medium": "中",
-          "high": "高"
-        }
-      },
       "dryer_temperature": {
         "name": "风温",
         "state": {
           "off": "关闭",
-          "40": "40 °C",
           "45": "45 °C",
-          "50": "50 °C"
-        }
-      },
-      "light_brightness": {
-        "name": "灯光亮度（未确认）",
-        "state": {
-          "off": "关闭",
-          "low": "低",
-          "medium": "中",
-          "high": "高"
-        }
-      },
-      "radar_sensitivity": {
-        "name": "雷达灵敏度（未确认）",
-        "state": {
-          "low": "低",
-          "medium": "中",
-          "high": "高"
+          "50": "50 °C",
+          "55": "55 °C"
         }
       },
       "seat_temperature": {
@@ -190,6 +199,24 @@
           "34": "34 °C",
           "37": "37 °C",
           "40": "40 °C"
+        }
+      },
+      "water_pressure": {
+        "name": "水压",
+        "state": {
+          "0": "0 档",
+          "1": "1 档",
+          "2": "2 档",
+          "3": "3 档"
+        }
+      },
+      "nozzle_position": {
+        "name": "喷杆位置",
+        "state": {
+          "0": "0 档",
+          "1": "1 档",
+          "2": "2 档",
+          "3": "3 档"
         }
       }
     },
@@ -253,20 +280,17 @@
       },
       "water_percentage": {
         "name": "水量百分比"
-      },
-      "water_pressure": {
-        "name": "水压档位"
       }
     },
     "switch": {
-      "auto_mode": {
-        "name": "自动模式"
+      "auto_flush": {
+        "name": "自动冲水"
       },
-      "night_light": {
-        "name": "夜灯"
+      "auto_foam": {
+        "name": "自动泡沫"
       },
-      "voice_control": {
-        "name": "语音控制（未确认）"
+      "auto_night_light": {
+        "name": "自动夜灯"
       }
     }
   },
@@ -276,9 +300,6 @@
     },
     "entry_not_loaded": {
       "message": "该马桶未设置或未连接。"
-    },
-    "state_unknown": {
-      "message": "无法读取当前状态，因此未做任何更改。"
     }
   },
   "services": {

@@ -11,8 +11,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .client import VcxClient, VcxError
+from .client import VcxClient, VcxError, VcxNotFoundError
 from .const import (
+    APP_LEVELS,
     CONF_KEEP_CONNECTED,
     CONF_PAIR,
     CONF_POLL_INTERVAL,
@@ -21,7 +22,7 @@ from .const import (
     DEFAULT_POLL_INTERVAL,
     DOMAIN,
 )
-from .protocol import State
+from .protocol import Command, State
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +52,7 @@ class VcxCoordinator(DataUpdateCoordinator[State]):
             ),
         )
         self.address: str = entry.data[CONF_ADDRESS]
+        self.sent_levels: dict[str, int] = {}
         self.keep_connected: bool = entry.options.get(
             CONF_KEEP_CONNECTED, DEFAULT_KEEP_CONNECTED
         )
@@ -72,7 +74,18 @@ class VcxCoordinator(DataUpdateCoordinator[State]):
         )
         return info.rssi if info else None
 
+    def level(self, key: str) -> int | None:
+        """Return a level as reported by the WC, or else as last sent."""
+        if (value := self.client.state.get(key)) is not None:
+            return int(value)
+        return self.sent_levels.get(key)
+
     async def _async_update_data(self) -> State:
+        if not self.keep_connected and self.client.reports_state is False:
+            # Nothing to read, so leave the connection free for a phone.
+            if not self.client.in_range:
+                raise UpdateFailed(str(VcxNotFoundError("Not in Bluetooth range")))
+            return dict(self.client.state)
         try:
             return await self.client.query()
         except VcxError as err:
@@ -87,6 +100,24 @@ class VcxCoordinator(DataUpdateCoordinator[State]):
         if self.data is not None:
             self.data = dict(self.client.state)
             self.async_update_listeners()
+
+    async def async_send_action(self, command: Command) -> None:
+        """Send an action with the current temperature levels, as the app does."""
+        await self.async_send(command, *self._app_levels())
+
+    async def async_set_temperature(
+        self, command: Command, key: str, level: int
+    ) -> None:
+        """Set one temperature; its position in the frame decides which one."""
+        await self.async_send(command, *self._app_levels({key: level}))
+        self.sent_levels[key] = level
+
+    def _app_levels(self, changed: dict[str, int] | None = None) -> list[int]:
+        levels = []
+        for key, default in APP_LEVELS.items():
+            level = (changed or {}).get(key, self.level(key))
+            levels.append(default if level is None else level)
+        return levels
 
     async def async_send(
         self, command: int, d1: int = 0, d2: int = 0, d3: int = 0

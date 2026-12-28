@@ -1,11 +1,40 @@
 """Base entity for the VCX Smart WC integration."""
 
+from collections.abc import Callable, Iterable
+
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MANUFACTURER, MODEL
 from .coordinator import VcxCoordinator
+
+
+@callback
+def async_add_once_reported(
+    coordinator: VcxCoordinator,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    create: Callable[[], Iterable["VcxEntity"]],
+) -> None:
+    """Add status entities as soon as the WC reports a status.
+
+    Many WCs never do. They get no entities that would stay unknown forever.
+    """
+    added = False
+
+    @callback
+    def add_if_reported() -> None:
+        nonlocal added
+        if not added and coordinator.client.state:
+            added = True
+            async_add_entities(create())
+
+    add_if_reported()
+    coordinator.config_entry.async_on_unload(
+        coordinator.async_add_listener(add_if_reported)
+    )
 
 
 class VcxEntity(CoordinatorEntity[VcxCoordinator]):

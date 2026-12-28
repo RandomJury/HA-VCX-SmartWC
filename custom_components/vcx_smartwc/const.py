@@ -18,4 +18,12 @@ DEFAULT_POLL_INTERVAL: Final = 30
 MIN_POLL_INTERVAL: Final = 10
 MAX_POLL_INTERVAL: Final = 600
 
+# Levels that the app attaches to every command, in this order, with the values
+# it uses until the user changes them.
+APP_LEVELS: Final = {
+    "water_temperature_level": 1,
+    "dryer_temperature_level": 0,
+    "seat_temperature_level": 0,
+}
+
 SERVICE_SEND_COMMAND: Final = "send_command"

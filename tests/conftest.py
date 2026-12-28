@@ -33,11 +33,13 @@ class FakeWC:
         self.fail_connect = False
         self.fail_write = False
         self.fail_pair = False
+        self.has_notify = True
+        self.fail_notify = False
         self.pair_calls = 0
         self.connect_calls = 0
         self.is_connected = False
         self.has_service = True
-        self.properties = ["write-without-response"]
+        self.properties = ["write"]
         self.writes: list[tuple[bytes, bool]] = []
         self.frames = {
             1: [0x02, 0x00, 0x00],
@@ -57,9 +59,14 @@ class FakeWC:
         return [data[3:7] for data, _ in self.writes if data[3] != 0xFF]
 
     def get_characteristic(self, uuid: str):
-        if self.has_service and uuid in (WRITE_UUID, NOTIFY_UUID):
+        if self.has_service and (
+            uuid == WRITE_UUID or (uuid == NOTIFY_UUID and self.has_notify)
+        ):
             return SimpleNamespace(uuid=uuid, properties=self.properties)
         return None
+
+    def __iter__(self):
+        return iter([SimpleNamespace(uuid="0000ff00-0000-1000-8000-00805f9b34fb")])
 
     async def establish(self, _cls, device, name, disconnected, **_kwargs):
         self.connect_calls += 1
@@ -79,6 +86,8 @@ class FakeWC:
 
     async def start_notify(self, uuid: str, handler) -> None:
         assert uuid == NOTIFY_UUID
+        if self.fail_notify:
+            raise BleakError("not permitted")
         self._notify = handler
 
     async def write_gatt_char(self, uuid: str, data: bytes, response: bool) -> None:
@@ -86,8 +95,6 @@ class FakeWC:
         if self.fail_write:
             raise BleakError("write failed")
         self.writes.append((bytes(data), response))
-        if data[3] == 0x1A:  # Behaves as a toggle, whatever d1 says.
-            self.frames[1][1] ^= 0x04
         if data[3] == 0xFF and not self.silent:
             self.push(*(status(kind, *body) for kind, body in self.frames.items()))
 

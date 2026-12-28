@@ -1,5 +1,6 @@
 """Setup and options dialogs."""
 
+import logging
 from typing import Any
 
 import voluptuous as vol
@@ -21,7 +22,7 @@ from homeassistant.helpers.selector import (
     NumberSelectorMode,
 )
 
-from .client import VcxClient, VcxError
+from .client import VcxClient, VcxError, VcxNotFoundError, VcxUnsupportedError
 from .const import (
     CONF_KEEP_CONNECTED,
     CONF_PAIR,
@@ -34,6 +35,8 @@ from .const import (
     MAX_POLL_INTERVAL,
     MIN_POLL_INTERVAL,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -106,23 +109,29 @@ class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
         assert self._selected is not None
         info = self._selected
         errors: dict[str, str] = {}
+        details = ""
         if user_input is not None:
             client = VcxClient(
                 info.name,
                 lambda: bluetooth.async_ble_device_from_address(
                     self.hass, info.address, connectable=True
                 ),
-                pair=user_input[CONF_PAIR],
             )
             try:
-                await client.query()
-            except VcxError:
-                errors["base"] = "cannot_connect"
+                # Only connect: many WCs never answer, although commands work.
+                await client.connect()
+            except VcxError as err:
+                _LOGGER.warning("Setup of %s failed: %s", info.name, err)
+                details = str(err)
+                if isinstance(err, VcxNotFoundError):
+                    errors["base"] = "not_in_range"
+                elif isinstance(err, VcxUnsupportedError):
+                    errors["base"] = "unsupported"
+                else:
+                    errors["base"] = "cannot_connect"
             else:
                 return self.async_create_entry(
-                    title=info.name,
-                    data={CONF_ADDRESS: info.address},
-                    options={CONF_PAIR: user_input[CONF_PAIR]},
+                    title=info.name, data={CONF_ADDRESS: info.address}
                 )
             finally:
                 await client.disconnect()
@@ -130,13 +139,11 @@ class VcxConfigFlow(ConfigFlow, domain=DOMAIN):
         self._set_confirm_only()
         return self.async_show_form(
             step_id="confirm",
-            data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(
-                    {vol.Required(CONF_PAIR, default=DEFAULT_PAIR): BooleanSelector()}
-                ),
-                user_input,
-            ),
-            description_placeholders={"name": info.name, "address": info.address},
+            description_placeholders={
+                "name": info.name,
+                "address": info.address,
+                "details": details,
+            },
             errors=errors,
         )
 

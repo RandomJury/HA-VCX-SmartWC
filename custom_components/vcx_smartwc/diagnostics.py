@@ -15,6 +15,7 @@ async def async_get_config_entry_diagnostics(
     return {
         "options": dict(entry.options),
         "connected": coordinator.client.is_connected,
+        "reports_state": coordinator.client.reports_state,
         "last_update_success": coordinator.last_update_success,
         "signal_strength": coordinator.rssi,
         "state": coordinator.data,

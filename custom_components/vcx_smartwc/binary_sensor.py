@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import VcxConfigEntry
-from .entity import VcxEntity
+from .entity import VcxEntity, async_add_once_reported
 
 PARALLEL_UPDATES = 0
 
@@ -32,6 +32,7 @@ _DIAGNOSTIC_FLAGS = (
     "auto_ambient_light",
     "ambient_light",
     "breathing_light",
+    "night_light",
     "pre_wet_enabled",
     "auto_flush",
     "virtual_seat",
@@ -59,11 +60,11 @@ async def async_setup_entry(
 ) -> None:
     """Set up the binary sensors."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        [
-            VcxConnectionSensor(coordinator, CONNECTION),
-            *(VcxStatusFlag(coordinator, item) for item in STATUS_FLAGS),
-        ]
+    async_add_entities([VcxConnectionSensor(coordinator, CONNECTION)])
+    async_add_once_reported(
+        coordinator,
+        async_add_entities,
+        lambda: [VcxStatusFlag(coordinator, item) for item in STATUS_FLAGS],
     )
 
 

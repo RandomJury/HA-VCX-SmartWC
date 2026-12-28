@@ -11,17 +11,13 @@
       },
       "confirm": {
         "title": "Add {name}",
-        "description": "Home Assistant will now connect to **{name}** ({address}) over Bluetooth and read its status. Close the phone app first: the WC may accept only one connection at a time.",
-        "data": {
-          "pair": "Pair with the WC"
-        },
-        "data_description": {
-          "pair": "Leave this off at first. Turn it on only if the WC connects but ignores commands."
-        }
+        "description": "Home Assistant will now connect to **{name}** ({address}) over Bluetooth. No pairing is needed. Close the phone app first: the WC may accept only one connection at a time."
       }
     },
     "error": {
-      "cannot_connect": "Could not connect or got no answer. Check that the WC is powered on, in range and not connected to a phone."
+      "cannot_connect": "The Bluetooth connection failed: {details}. Move an adapter or Bluetooth proxy closer, close the phone app, or switch the WC off at the mains for 10 seconds, then try again.",
+      "not_in_range": "Home Assistant cannot see the WC right now. Move an adapter or Bluetooth proxy closer and close the phone app, then try again.",
+      "unsupported": "Connected, but this device does not speak the expected language: {details}."
     },
     "abort": {
       "already_configured": "This WC is already set up.",
@@ -41,7 +37,7 @@
         "data_description": {
           "keep_connected": "Gives faster reactions. Turn it off if the phone app needs to connect too; Home Assistant then connects only for each check and command.",
           "poll_interval": "How often the status is read.",
-          "pair": "Leave this off at first. Turn it on only if the WC connects but ignores commands."
+          "pair": "Normally not needed: the phone app does not pair either. Try it only if the WC connects but ignores every command."
         }
       }
     }
@@ -92,17 +88,38 @@
       },
       "water_surface": {
         "name": "Water surface"
+      },
+      "night_light": {
+        "name": "Night light"
       }
     },
     "button": {
-      "close": {
-        "name": "Close lid and seat"
+      "auto_close_down": {
+        "name": "Close lid sooner"
+      },
+      "auto_close_up": {
+        "name": "Close lid later"
+      },
+      "auto_mode": {
+        "name": "Automatic mode"
+      },
+      "child_wash": {
+        "name": "Child wash"
       },
       "dry": {
         "name": "Dry"
       },
-      "factory_reset": {
-        "name": "Factory reset"
+      "energy_saving": {
+        "name": "Energy saving"
+      },
+      "flush": {
+        "name": "Flush"
+      },
+      "flush_time_down": {
+        "name": "Shorter flush"
+      },
+      "flush_time_up": {
+        "name": "Longer flush"
       },
       "foam": {
         "name": "Foam"
@@ -110,8 +127,11 @@
       "front_wash": {
         "name": "Front wash"
       },
-      "full_flush": {
-        "name": "Full flush"
+      "lid": {
+        "name": "Open or close lid"
+      },
+      "light": {
+        "name": "Light"
       },
       "light_flush": {
         "name": "Light flush"
@@ -119,59 +139,48 @@
       "massage": {
         "name": "Massage"
       },
-      "open_lid": {
-        "name": "Open lid"
+      "night_light": {
+        "name": "Night light"
       },
-      "open_seat": {
-        "name": "Open seat"
+      "power": {
+        "name": "Power"
       },
       "pre_wet": {
         "name": "Pre-wet bowl"
       },
+      "radar_down": {
+        "name": "Radar sensitivity down"
+      },
+      "radar_up": {
+        "name": "Radar sensitivity up"
+      },
       "rear_wash": {
         "name": "Rear wash"
+      },
+      "seat": {
+        "name": "Open or close seat"
       },
       "self_clean": {
         "name": "Self-clean"
       },
       "stop": {
         "name": "Stop"
+      },
+      "volume_down": {
+        "name": "Volume down"
+      },
+      "volume_up": {
+        "name": "Volume up"
       }
     },
     "select": {
-      "dryer_level": {
-        "name": "Dryer strength (unconfirmed)",
-        "state": {
-          "off": "Off",
-          "low": "Low",
-          "medium": "Medium",
-          "high": "High"
-        }
-      },
       "dryer_temperature": {
         "name": "Dryer temperature",
         "state": {
           "off": "Off",
-          "40": "40 °C",
           "45": "45 °C",
-          "50": "50 °C"
-        }
-      },
-      "light_brightness": {
-        "name": "Light brightness (unconfirmed)",
-        "state": {
-          "off": "Off",
-          "low": "Low",
-          "medium": "Medium",
-          "high": "High"
-        }
-      },
-      "radar_sensitivity": {
-        "name": "Radar sensitivity (unconfirmed)",
-        "state": {
-          "low": "Low",
-          "medium": "Medium",
-          "high": "High"
+          "50": "50 °C",
+          "55": "55 °C"
         }
       },
       "seat_temperature": {
@@ -190,6 +199,24 @@
           "34": "34 °C",
           "37": "37 °C",
           "40": "40 °C"
+        }
+      },
+      "water_pressure": {
+        "name": "Water pressure",
+        "state": {
+          "0": "Level 0",
+          "1": "Level 1",
+          "2": "Level 2",
+          "3": "Level 3"
+        }
+      },
+      "nozzle_position": {
+        "name": "Nozzle position",
+        "state": {
+          "0": "Level 0",
+          "1": "Level 1",
+          "2": "Level 2",
+          "3": "Level 3"
         }
       }
     },
@@ -253,20 +280,17 @@
       },
       "water_percentage": {
         "name": "Water output"
-      },
-      "water_pressure": {
-        "name": "Water pressure level"
       }
     },
     "switch": {
-      "auto_mode": {
-        "name": "Automatic mode"
+      "auto_flush": {
+        "name": "Automatic flush"
       },
-      "night_light": {
-        "name": "Night light"
+      "auto_foam": {
+        "name": "Automatic foam"
       },
-      "voice_control": {
-        "name": "Voice control (unconfirmed)"
+      "auto_night_light": {
+        "name": "Automatic night light"
       }
     }
   },
@@ -276,9 +300,6 @@
     },
     "entry_not_loaded": {
       "message": "This WC is not set up or not connected."
-    },
-    "state_unknown": {
-      "message": "The current state could not be read, so nothing was changed."
     }
   },
   "services": {

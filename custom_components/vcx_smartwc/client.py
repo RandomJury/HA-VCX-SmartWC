@@ -32,7 +32,7 @@ from .protocol import (
 _LOGGER = logging.getLogger(__name__)
 
 WRITE_TIMEOUT: Final = 10.0
-STATUS_TIMEOUT: Final = 10.0
+STATUS_TIMEOUT: Final = 5.0
 # Stop waiting once frames have arrived and then stayed quiet for this long.
 STATUS_QUIET_TIME: Final = 1.5
 
@@ -45,6 +45,10 @@ class VcxError(Exception):
 
 class VcxNotFoundError(VcxError):
     """No Bluetooth adapter or proxy can currently see the WC."""
+
+
+class VcxUnsupportedError(VcxError):
+    """The device does not offer the expected Bluetooth service."""
 
 
 class VcxClient:
@@ -71,11 +75,18 @@ class VcxClient:
         self._received: set[int] = set()
         self._frame_event = asyncio.Event()
         self.state: State = {}
+        # None until known. Many WCs accept commands but never report anything.
+        self.reports_state: bool | None = None
 
     @property
     def is_connected(self) -> bool:
         """Return whether a connection is open."""
         return self._client is not None and self._client.is_connected
+
+    @property
+    def in_range(self) -> bool:
+        """Return whether an adapter or proxy can currently see the WC."""
+        return self._get_device() is not None
 
     async def send(self, command: int, d1: int = 0, d2: int = 0, d3: int = 0) -> None:
         """Send one command, connecting first if needed."""
@@ -83,17 +94,27 @@ class VcxClient:
         async with self._lock:
             await self._write(await self._connect(), frame)
 
+    async def connect(self) -> None:
+        """Open the connection and check that this is a supported WC."""
+        async with self._lock:
+            await self._connect()
+
     async def query(self) -> State:
-        """Ask for the full status and return the merged state."""
+        """Connect, ask for the status if the WC reports one, and return it."""
         async with self._lock:
             client = await self._connect()
+            if self.reports_state is False:
+                return dict(self.state)
             self._received.clear()
             await self._write(client, build_command(Command.QUERY_STATUS))
             await self._wait_for_status()
             if not self._received:
-                # A link that no longer answers is useless: start fresh next time.
-                await self._close()
-                raise VcxError("The WC did not answer the status query")
+                if self.reports_state:
+                    # It used to answer, so this link is dead: start fresh next time.
+                    await self._close()
+                    raise VcxError("The WC stopped answering")
+                _LOGGER.debug("This WC does not report its status")
+                self.reports_state = False
             return dict(self.state)
 
     async def disconnect(self) -> None:
@@ -119,14 +140,13 @@ class VcxClient:
             )
             if self._pair:
                 await self._try_pair(client)
-            if (
-                client.services.get_characteristic(WRITE_UUID) is None
-                or client.services.get_characteristic(NOTIFY_UUID) is None
-            ):
+            if client.services.get_characteristic(WRITE_UUID) is None:
+                found = ", ".join(service.uuid[4:8] for service in client.services)
                 await client.clear_cache()
-                raise VcxError("The device lacks the expected Bluetooth service")
-            self._reader.reset()
-            await client.start_notify(NOTIFY_UUID, self._handle_notification)
+                raise VcxUnsupportedError(
+                    f"Bluetooth service ffa0 is missing (found: {found or 'none'})"
+                )
+            await self._try_subscribe(client)
         except (VcxError, *BLE_ERRORS) as err:
             if client is not None:
                 await self._disconnect_quietly(client)
@@ -141,6 +161,18 @@ class VcxClient:
         self._client = client
         return client
 
+    async def _try_subscribe(self, client: BleakClient) -> None:
+        """Listen for status reports; commands work without them."""
+        self._reader.reset()
+        if client.services.get_characteristic(NOTIFY_UUID) is None:
+            self.reports_state = False
+            return
+        try:
+            await client.start_notify(NOTIFY_UUID, self._handle_notification)
+        except BLE_ERRORS as err:
+            _LOGGER.debug("Status reports are not available: %s", err)
+            self.reports_state = False
+
     async def _try_pair(self, client: BleakClient) -> None:
         """Bond with the WC; some units refuse, yet still accept commands."""
         try:
@@ -150,10 +182,8 @@ class VcxClient:
 
     async def _write(self, client: BleakClient, frame: bytes) -> None:
         characteristic = client.services.get_characteristic(WRITE_UUID)
-        response = (
-            characteristic is not None
-            and "write-without-response" not in characteristic.properties
-        )
+        # Prefer a confirmed write, but only if the WC offers it.
+        response = characteristic is not None and "write" in characteristic.properties
         _LOGGER.debug("Sending %s", frame.hex(" "))
         try:
             async with asyncio.timeout(WRITE_TIMEOUT):
@@ -196,6 +226,7 @@ class VcxClient:
         for frame in self._reader.feed(bytes(data)):
             status_type, values = decode_status(frame)
             self._received.add(status_type)
+            self.reports_state = True
             self.state.update(values)
             self._frame_event.set()
         if self._on_state is not None and self.state != before:

@@ -8,7 +8,11 @@ Every frame is eight bytes long:
     status   AA 08 88 <type>    <d1> <d2> <d3> <checksum>
 
 The checksum is the low byte of the sum of the first seven bytes.
-The byte meanings come from the MIT-licensed NNNNzs/ha-vcx-knob project.
+Many WCs only accept commands and never send a status frame.
+
+Commands follow the DM Toilet Control app, as documented by the MIT-licensed
+projects rafal83/ha-smart-toilet-ble and AidenShaw2020/ha-vcx-knob-mod. The
+status frames come from the MIT-licensed NNNNzs/ha-vcx-knob.
 """
 
 from collections.abc import Callable
@@ -30,34 +34,50 @@ type State = dict[str, StateValue]
 
 
 class Command(IntEnum):
-    """Command codes understood by the WC."""
+    """Command codes, as used by the DM Toilet Control app 1.0.6.
+
+    The last group is not in the app. It comes from ha-vcx-knob.
+    """
 
     FRONT_WASH = 0x01
     REAR_WASH = 0x02
+    CHILD_WASH = 0x03
     DRY = 0x04
-    OPEN_LID = 0x05
-    OPEN_SEAT = 0x06
-    FULL_FLUSH = 0x07
+    LID = 0x05
+    SEAT = 0x06
+    FLUSH = 0x07
     AUTO_MODE = 0x08
     STOP = 0x09
+    POWER = 0x0E
+    LIGHT = 0x0F
     WATER_TEMPERATURE = 0x10
     SELF_CLEAN = 0x11
     FOAM = 0x12
-    CLOSE = 0x13
+    ENERGY_SAVING = 0x13
     MASSAGE = 0x14
+    DRYER_TEMPERATURE = 0x20
+    WATER_PRESSURE = 0x21
+    NOZZLE_POSITION = 0x22
+    SEAT_TEMPERATURE = 0x30
+    VOLUME_UP = 0x81
+    VOLUME_DOWN = 0x82
+    FLUSH_TIME_UP = 0x91
+    FLUSH_TIME_DOWN = 0x92
+    AUTO_NIGHT_LIGHT_ON = 0xA1
+    AUTO_NIGHT_LIGHT_OFF = 0xA2
+    RADAR_UP = 0xB1
+    RADAR_DOWN = 0xB2
+    AUTO_FLUSH_ON = 0xC1
+    AUTO_FLUSH_OFF = 0xC2
+    AUTO_CLOSE_UP = 0xD1
+    AUTO_CLOSE_DOWN = 0xD2
+    AUTO_FOAM_ON = 0xE1
+    AUTO_FOAM_OFF = 0xE2
+
     LIGHT_FLUSH = 0x17
     NIGHT_LIGHT = 0x1A
-    DRYER_TEMPERATURE = 0x20
-    FACTORY_RESET = 0x26
-    SEAT_TEMPERATURE = 0x30
     PRE_WET = 0xE3
     QUERY_STATUS = 0xFF
-
-    # The original author marked these codes as guesses that need confirming.
-    DRYER_LEVEL = 0x21
-    LIGHT_BRIGHTNESS = 0x51
-    VOICE_CONTROL = 0x80
-    RADAR_SENSITIVITY = 0x90
 
 
 def checksum(data: bytes) -> int:

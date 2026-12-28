@@ -31,9 +31,9 @@
 
 ## 说明
 
-- 恢复出厂设置按钮默认禁用，以免误触。
-- 标有**未确认**的功能使用原作者推测的命令代码，默认禁用。
-- 如果马桶能连接但不响应命令，请在集成选项中开启**与马桶配对**。
+- 无需配对。手机应用也不进行配对。
+- 命令与 **DM Toilet Control** 应用一致。小冲水、夜灯和润壁不在该应用中，默认禁用。
+- 大多数马桶只接收命令，不上报状态。此时 Home Assistant 显示最后一次发送的值。
 - 如果同时使用手机应用，请在选项中关闭**保持连接**。
 
 ## 隐私
@@ -42,4 +42,4 @@
 
 ## 致谢
 
-蓝牙协议来自 [NNNNzs/ha-vcx-knob](https://github.com/NNNNzs/ha-vcx-knob)（MIT 许可证）。本项目与 VCX 没有关联。
+基于以下 MIT 许可证项目：[NNNNzs/ha-vcx-knob](https://github.com/NNNNzs/ha-vcx-knob)、[rafal83/ha-smart-toilet-ble](https://github.com/rafal83/ha-smart-toilet-ble)、[AidenShaw2020/ha-vcx-knob-mod](https://github.com/AidenShaw2020/ha-vcx-knob-mod)。本项目与 VCX 没有关联。

@@ -14,7 +14,7 @@ from .conftest import status
 
 def test_known_frames() -> None:
     """These frames were worked out by hand from the documented format."""
-    assert build_command(Command.FULL_FLUSH).hex() == "aa080207000000bb"
+    assert build_command(Command.FLUSH).hex() == "aa080207000000bb"
     assert build_command(Command.QUERY_STATUS).hex() == "aa0802ff000000b3"
     assert build_command(Command.WATER_TEMPERATURE, 2).hex() == "aa080210020000c6"
 

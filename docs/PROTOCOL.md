@@ -1,46 +1,46 @@
 # Bluetooth protocol
 
-Based on NNNNzs/ha-vcx-knob. Byte meanings have not been confirmed on a real device by this project.
+Commands follow the DM Toilet Control app 1.0.6, as documented by [ha-smart-toilet-ble](https://github.com/rafal83/ha-smart-toilet-ble) and [ha-vcx-knob-mod](https://github.com/AidenShaw2020/ha-vcx-knob-mod). Status reports come from [ha-vcx-knob](https://github.com/NNNNzs/ha-vcx-knob).
 
-| Item | UUID |
-| --- | --- |
-| Service | `0000ffa0-0000-1000-8000-00805f9b34fb` |
-| Write | `0000ffa1-0000-1000-8000-00805f9b34fb` |
-| Notify | `0000ffa2-0000-1000-8000-00805f9b34fb` |
+| Item | UUID | Needed |
+| --- | --- | --- |
+| Service | `0000ffa0-0000-1000-8000-00805f9b34fb` | Yes |
+| Write | `0000ffa1-0000-1000-8000-00805f9b34fb` | Yes |
+| Notify | `0000ffa2-0000-1000-8000-00805f9b34fb` | No, the app does not use it |
 
-Frames are eight bytes. The last byte is the sum of the first seven, modulo 256.
+No pairing or login is needed. Frames are eight bytes. The last byte is the sum of the first seven, modulo 256.
 
 ```
-command  AA 08 02 <command> <d1> <d2> <d3> <checksum>
-status   AA 08 88 <type>    <d1> <d2> <d3> <checksum>
+command  AA 08 02 <command> <water> <dryer> <seat> <checksum>
+status   AA 08 88 <type>    <d1>    <d2>    <d3>   <checksum>
 ```
 
-Example, full flush: `AA 08 02 07 00 00 00 BB`
+The app attaches the current water, dryer and seat temperature levels (0 to 3) to every command. Water pressure and nozzle position send their own level in the first of the three bytes, then two zeros.
 
-## Commands in use
+Example, flush with water at level 1: `AA 08 02 07 01 00 00 BC`
 
 | Code | Action | Code | Action |
 | --- | --- | --- | --- |
-| `01` | Front wash | `12` | Foam |
-| `02` | Rear wash | `13` | Close lid and seat |
+| `01` | Front wash | `11` | Self-clean |
+| `02` | Rear wash | `12` | Foam |
+| `03` | Child wash | `13` | Energy saving |
 | `04` | Dry | `14` | Massage |
-| `05` | Open lid | `17` | Light flush |
-| `06` | Open seat | `1A` | Night light |
-| `07` | Full flush | `20` | Dryer temperature |
-| `08` | Automatic mode | `26` | Factory reset |
-| `09` | Stop | `30` | Seat temperature |
-| `10` | Water temperature | `E3` | Pre-wet bowl |
-| `11` | Self-clean | `FF` | Read status |
+| `05` | Open or close lid | `20` | Dryer temperature |
+| `06` | Open or close seat | `21` | Water pressure |
+| `07` | Flush | `22` | Nozzle position |
+| `08` | Automatic mode | `30` | Seat temperature |
+| `09` | Stop | `A1` / `A2` | Automatic night light on / off |
+| `0E` | Power | `C1` / `C2` | Automatic flush on / off |
+| `0F` | Light | `E1` / `E2` | Automatic foam on / off |
+| `10` | Water temperature | | |
 
-Temperature levels in `d1` are 0 for off, then 34, 37 and 40 °C for water and seat, or 40, 45 and 50 °C for the dryer.
+One step up / down: `81` / `82` volume, `91` / `92` flush time, `B1` / `B2` radar sensitivity, `D1` / `D2` lid closing time.
 
-Guessed by the original author: `21` dryer strength, `51` light brightness, `80` voice control, `90` radar sensitivity.
-
-Named by the original author but not used here: `0A` water pressure, `0C` nozzle position, `18` water surface, `19` air, `1B` nozzle, `A4` foot sensor, `F1` sterilization time. The **Send raw command** action can try them.
+Not in the app: `17` light flush, `1A` night light, `E3` pre-wet bowl, `FF` read status.
 
 ## Status types
 
-The decoding is in [`protocol.py`](../custom_components/vcx_smartwc/protocol.py).
+Many WCs never send these. The decoding is in [`protocol.py`](../custom_components/vcx_smartwc/protocol.py).
 
 | Type | Content |
 | --- | --- |

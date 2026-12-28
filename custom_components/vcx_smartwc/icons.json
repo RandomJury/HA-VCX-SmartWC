@@ -39,17 +39,38 @@
       },
       "water_surface": {
         "default": "mdi:waves"
+      },
+      "night_light": {
+        "default": "mdi:lightbulb-night"
       }
     },
     "button": {
-      "close": {
-        "default": "mdi:arrow-down-bold-box"
+      "auto_close_down": {
+        "default": "mdi:timer-minus-outline"
+      },
+      "auto_close_up": {
+        "default": "mdi:timer-plus-outline"
+      },
+      "auto_mode": {
+        "default": "mdi:autorenew"
+      },
+      "child_wash": {
+        "default": "mdi:human-child"
       },
       "dry": {
         "default": "mdi:hair-dryer"
       },
-      "factory_reset": {
-        "default": "mdi:restore-alert"
+      "energy_saving": {
+        "default": "mdi:leaf"
+      },
+      "flush": {
+        "default": "mdi:toilet"
+      },
+      "flush_time_down": {
+        "default": "mdi:timer-minus-outline"
+      },
+      "flush_time_up": {
+        "default": "mdi:timer-plus-outline"
       },
       "foam": {
         "default": "mdi:chart-bubble"
@@ -57,8 +78,11 @@
       "front_wash": {
         "default": "mdi:shower-head"
       },
-      "full_flush": {
-        "default": "mdi:toilet"
+      "lid": {
+        "default": "mdi:arrow-up-down-bold"
+      },
+      "light": {
+        "default": "mdi:lightbulb"
       },
       "light_flush": {
         "default": "mdi:toilet"
@@ -66,43 +90,55 @@
       "massage": {
         "default": "mdi:vibrate"
       },
-      "open_lid": {
-        "default": "mdi:arrow-up-bold-box"
+      "night_light": {
+        "default": "mdi:lightbulb-night"
       },
-      "open_seat": {
-        "default": "mdi:arrow-up-bold-box-outline"
+      "power": {
+        "default": "mdi:power"
       },
       "pre_wet": {
         "default": "mdi:water"
       },
+      "radar_down": {
+        "default": "mdi:radar"
+      },
+      "radar_up": {
+        "default": "mdi:radar"
+      },
       "rear_wash": {
         "default": "mdi:shower-head"
+      },
+      "seat": {
+        "default": "mdi:arrow-up-down"
       },
       "self_clean": {
         "default": "mdi:sparkles"
       },
       "stop": {
         "default": "mdi:stop"
+      },
+      "volume_down": {
+        "default": "mdi:volume-minus"
+      },
+      "volume_up": {
+        "default": "mdi:volume-plus"
       }
     },
     "select": {
-      "dryer_level": {
-        "default": "mdi:fan"
-      },
       "dryer_temperature": {
         "default": "mdi:thermometer"
-      },
-      "light_brightness": {
-        "default": "mdi:brightness-6"
-      },
-      "radar_sensitivity": {
-        "default": "mdi:radar"
       },
       "seat_temperature": {
         "default": "mdi:car-seat-heater"
       },
       "water_temperature": {
         "default": "mdi:water-thermometer"
+      },
+      "water_pressure": {
+        "default": "mdi:gauge"
+      },
+      "nozzle_position": {
+        "default": "mdi:arrow-left-right"
       }
     },
     "sensor": {
@@ -162,20 +198,17 @@
       },
       "water_percentage": {
         "default": "mdi:water-percent"
-      },
-      "water_pressure": {
-        "default": "mdi:gauge"
       }
     },
     "switch": {
-      "auto_mode": {
-        "default": "mdi:autorenew"
+      "auto_flush": {
+        "default": "mdi:toilet"
       },
-      "night_light": {
+      "auto_foam": {
+        "default": "mdi:chart-bubble"
+      },
+      "auto_night_light": {
         "default": "mdi:lightbulb-night"
-      },
-      "voice_control": {
-        "default": "mdi:microphone"
       }
     }
   },

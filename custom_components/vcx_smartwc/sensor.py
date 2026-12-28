@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import VcxConfigEntry
-from .entity import VcxEntity
+from .entity import VcxEntity, async_add_once_reported
 
 PARALLEL_UPDATES = 0
 
@@ -59,9 +59,6 @@ SENSORS = (
         state_class=SensorStateClass.MEASUREMENT,
     ),
     SensorEntityDescription(
-        key="water_pressure", state_class=SensorStateClass.MEASUREMENT
-    ),
-    SensorEntityDescription(
         key="ambient_light_brightness",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -84,11 +81,11 @@ async def async_setup_entry(
 ) -> None:
     """Set up the sensors."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        [
-            VcxSignalSensor(coordinator, SIGNAL_STRENGTH),
-            *(VcxSensor(coordinator, item) for item in SENSORS),
-        ]
+    async_add_entities([VcxSignalSensor(coordinator, SIGNAL_STRENGTH)])
+    async_add_once_reported(
+        coordinator,
+        async_add_entities,
+        lambda: [VcxSensor(coordinator, item) for item in SENSORS],
     )
 
 
