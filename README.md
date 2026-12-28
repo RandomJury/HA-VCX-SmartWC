@@ -16,7 +16,7 @@ Control a VCX-Knob smart toilet from Home Assistant over Bluetooth. No cloud, no
 ## Install
 
 1. In HACS, open the three-dot menu and choose **Custom repositories**.
-2. Add `https://github.com/RandomJury/ha-vcx-toilet` with type **Integration**, then download **VCX Smart Toilet**.
+2. Add `https://github.com/RandomJury/HA-VCX-SmartWC` with type **Integration**, then download **VCX Smart Toilet**.
 3. Restart Home Assistant.
 4. Close the toilet's phone app. The toilet may accept only one connection at a time.
 5. Go to **Settings > Devices & services**. The toilet should appear as discovered. If not, choose **Add integration** and search for **VCX Smart Toilet**.
@@ -79,7 +79,7 @@ With an ESPHome proxy, Bluetooth data travels across your home network between t
 
 - **Not found:** move the adapter or proxy closer and close the phone app.
 - **Connects, but commands do nothing:** turn on **Pair with the toilet**.
-- **Anything else:** open the integration, choose **Enable debug logging**, repeat the problem, and attach the log to an [issue](https://github.com/RandomJury/ha-vcx-toilet/issues). Check the log first: it can contain your toilet's Bluetooth address.
+- **Anything else:** open the integration, choose **Enable debug logging**, repeat the problem, and attach the log to an [issue](https://github.com/RandomJury/HA-VCX-SmartWC/issues). Check the log first: it can contain your toilet's Bluetooth address.
 
 ## Credits
 
